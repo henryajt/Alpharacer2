@@ -1,0 +1,2323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content" />
+  <title>AlphaRace — 2-Player Online Word Race</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --bg-card: #1e293b;
+      --bg-elevated: #334155;
+      --accent-primary: #38bdf8;
+      --accent-secondary: #818cf8;
+      --accent-success: #34d399;
+      --accent-warning: #fbbf24;
+      --accent-danger: #f87171;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-subtle: rgba(148, 163, 184, 0.2);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --shadow-glow: 0 0 24px rgba(56, 189, 248, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100dvh;
+      width: 100%;
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      overscroll-behavior-y: none;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: env(safe-area-inset-top, 10px) 12px env(safe-area-inset-bottom, 10px);
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      height: 100%;
+      max-height: 840px;
+    }
+
+    /* Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 4px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      color: #0f172a;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 900;
+      font-size: 1rem;
+      padding: 4px 9px;
+      border-radius: 8px;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-title {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+      background: linear-gradient(to right, #fff, #cbd5e1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .mode-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent-primary);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Cards & Screens */
+    .screen {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    .card {
+      background: rgba(30, 41, 59, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Lobby */
+    .lobby-hero {
+      text-align: center;
+      padding: 6px 4px 12px;
+    }
+
+    .lobby-hero h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .lobby-hero p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .input-group label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    input[type="text"] {
+      width: 100%;
+      background: #0f172a;
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 16px; /* Prevents iOS Safari auto-zoom */
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 13px 16px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, opacity 0.15s ease, filter 0.15s ease;
+      min-height: 46px;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      color: #0f172a;
+      box-shadow: var(--shadow-glow);
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .btn-ghost {
+      background: rgba(15, 23, 42, 0.5);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      padding: 10px 14px;
+      font-size: 0.92rem;
+    }
+
+    .btn-bot-highlight {
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      color: #06211c;
+      font-weight: 800;
+      box-shadow: 0 0 22px rgba(16, 185, 129, 0.35);
+      border: 1px solid rgba(52, 211, 153, 0.6);
+    }
+
+    .btn-bot-highlight:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-danger {
+      background: rgba(248, 113, 113, 0.15);
+      color: var(--accent-danger);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      width: auto;
+      min-height: 36px;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin: 12px 0;
+    }
+
+    .divider::before, .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border-subtle);
+    }
+
+    .join-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .join-row input {
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      text-align: center;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+    }
+
+    .join-row .btn {
+      width: auto;
+      padding: 0 22px;
+      flex-shrink: 0;
+    }
+
+    /* Waiting Room */
+    .room-code-box {
+      background: #0f172a;
+      border: 1.5px dashed var(--accent-primary);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      text-align: center;
+      margin: 10px 0;
+    }
+
+    .room-code-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .room-code-value {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2.1rem;
+      font-weight: 900;
+      letter-spacing: 0.22em;
+      color: var(--accent-primary);
+    }
+
+    .share-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .player-slots {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .player-slot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: #0f172a;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 8px;
+    }
+
+    .dot-online { background: var(--accent-success); box-shadow: 0 0 8px var(--accent-success); }
+    .dot-waiting { background: var(--accent-warning); animation: pulse 1.3s infinite; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    /* Gameplay Screen — Optimized for Mobile Keyboard Viewport */
+    .hud-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+      flex-shrink: 0;
+    }
+
+    .hud-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .scoreboard-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .scoreboard-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .score-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 68px;
+      background: #0f172a;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 4px 8px;
+      flex-shrink: 0;
+    }
+
+    .score-pill.is-me {
+      border-color: var(--accent-primary);
+    }
+
+    .score-pill.is-done {
+      border-color: var(--accent-success);
+    }
+
+    .score-pill .p-name {
+      max-width: 68px;
+      font-size: 0.68rem;
+    }
+
+    .score-pill .p-pts {
+      font-size: 1.05rem;
+    }
+
+    .player-score-block {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .player-score-block.right {
+      text-align: right;
+    }
+
+    .p-name {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 115px;
+    }
+
+    .p-pts {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .round-badge {
+      background: #0f172a;
+      border: 1px solid var(--border-subtle);
+      padding: 5px 11px;
+      border-radius: 999px;
+      text-align: center;
+    }
+
+    .round-badge span {
+      display: block;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: var(--accent-primary);
+    }
+
+    .timer-bar-wrap {
+      width: 100%;
+      height: 6px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .timer-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--accent-success), var(--accent-primary));
+      transition: width 0.25s linear, background-color 0.3s ease;
+    }
+
+    /* Compact Spinner Stage so keyboard never covers input */
+    .spinner-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      flex-shrink: 0;
+    }
+
+    .letter-card {
+      flex: 1;
+      max-width: 128px;
+      background: #0f172a;
+      border: 2px solid var(--accent-primary);
+      border-radius: var(--radius-md);
+      padding: 8px 6px;
+      text-align: center;
+      box-shadow: var(--shadow-glow);
+    }
+
+    .letter-card.end {
+      border-color: var(--accent-secondary);
+    }
+
+    .letter-tag {
+      font-size: 0.66rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .letter-char {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2.35rem;
+      font-weight: 900;
+      line-height: 1.05;
+      color: #fff;
+    }
+
+    .spinner-arrow {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .timer-num {
+      font-size: 0.95rem;
+      color: var(--accent-warning);
+    }
+
+    /* Word Entry Dock — Always pinned comfortably above keyboard */
+    .word-dock {
+      background: rgba(30, 41, 59, 0.95);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .preview-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      min-height: 24px;
+    }
+
+    .live-pts-pill {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.15);
+      color: var(--accent-success);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      transition: all 0.15s ease;
+    }
+
+    .live-pts-pill.invalid {
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text-muted);
+      border-color: transparent;
+    }
+
+    .word-form {
+      display: flex;
+      gap: 8px;
+    }
+
+    .word-input {
+      flex: 1;
+      text-transform: uppercase;
+      font-family: 'Outfit', sans-serif;
+      font-size: 18px !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.06em;
+      padding: 11px 12px !important;
+    }
+
+    .submit-btn {
+      width: auto !important;
+      padding: 0 18px !important;
+      flex-shrink: 0;
+    }
+
+    .dock-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .opponent-status {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .feedback-msg {
+      font-size: 0.8rem;
+      font-weight: 600;
+      min-height: 18px;
+      color: var(--accent-danger);
+    }
+
+    /* Round Summary & Match Over */
+    .result-banner {
+      text-align: center;
+      padding: 6px 0;
+    }
+
+    .result-banner h3 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 900;
+    }
+
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .comp-card {
+      background: #0f172a;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .comp-card.winner {
+      border-color: var(--accent-success);
+      box-shadow: 0 0 16px rgba(52, 211, 153, 0.2);
+    }
+
+    .comp-word {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--accent-primary);
+      margin: 6px 0 4px;
+      word-break: break-all;
+    }
+
+    .sample-box {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .sample-box-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .sample-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Segmented Controls for Difficulty & Alphabet Mode */
+    .setting-block {
+      margin-bottom: 12px;
+    }
+
+    .setting-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .setting-meta {
+      color: var(--accent-primary);
+      font-weight: 700;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .segmented-control {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #0f172a;
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .segmented-control.two-col {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .seg-btn {
+      background: transparent;
+      border: none;
+      border-radius: 9px;
+      padding: 8px 6px;
+      color: var(--text-muted);
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(129, 140, 248, 0.25));
+      color: var(--text-main);
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.55);
+    }
+
+    .letter-picker-row {
+      display: none;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+    }
+
+    .letter-picker-row.visible {
+      display: grid;
+    }
+
+    .picker-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .picker-group span {
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+    }
+
+    .letter-select {
+      width: 100%;
+      background: #1e293b;
+      color: var(--text-main);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 16px; /* Prevents iOS auto-zoom */
+      font-weight: 800;
+      text-align: center;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .letter-select:focus {
+      border-color: var(--accent-primary);
+    }
+
+    .chip {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--text-main);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid var(--accent-primary);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      transition: transform 0.25s ease;
+      z-index: 999;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Compact adjustments for short mobile screens when soft keyboard is open */
+    @media (max-height: 540px) {
+      .top-bar { display: none; }
+      .app-shell { gap: 6px; }
+      .spinner-stage { padding: 7px 10px; }
+      .letter-char { font-size: 1.85rem; }
+      .word-dock { padding: 8px 10px; gap: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-badge">A→Z</span>
+        <span class="brand-title">AlphaRace</span>
+      </div>
+      <span class="mode-pill" id="connectionBadge">Connecting...</span>
+    </header>
+
+    <!-- SCREEN 1: LOBBY -->
+    <section id="screenLobby" class="screen active">
+      <div class="card">
+        <div class="lobby-hero">
+          <h2>5-Round Word Race</h2>
+          <p>Play solo against <strong>AlphaBot</strong> or create a room for <strong>up to 5 players</strong>!</p>
+        </div>
+
+        <div class="input-group">
+          <label for="playerNameInput">Your Display Name</label>
+          <input type="text" id="playerNameInput" maxlength="16" placeholder="e.g. Henry" autocomplete="off" />
+        </div>
+
+        <!-- Difficulty Selector -->
+        <div class="setting-block">
+          <div class="setting-label">
+            <span>Difficulty Level</span>
+            <span class="setting-meta" id="difficultyMetaText">30s • 1.0x pts</span>
+          </div>
+          <div class="segmented-control" id="difficultyControl">
+            <button type="button" class="seg-btn active" data-diff="easy">Easy</button>
+            <button type="button" class="seg-btn" data-diff="intermediate">Intermediate</button>
+            <button type="button" class="seg-btn" data-diff="hard">Hard</button>
+          </div>
+        </div>
+
+        <!-- Alphabet Mode Selector (Letters picked right before game starts) -->
+        <div class="setting-block">
+          <div class="setting-label">
+            <span>Alphabet Mode</span>
+            <span class="setting-meta" id="alphabetModeMeta">Pick before start</span>
+          </div>
+          <div class="segmented-control two-col" id="alphabetModeControl">
+            <button type="button" class="seg-btn" data-mode="random">Random Letters</button>
+            <button type="button" class="seg-btn active" data-mode="choose">Choose Letters</button>
+          </div>
+        </div>
+
+        <!-- Highlighted Player vs Bot CTA -->
+        <button class="btn btn-bot-highlight" id="soloPracticeBtn" style="margin-bottom:10px;">
+          🤖 Play vs AlphaBot (Easy)
+        </button>
+
+        <div class="divider">or multiplayer (up to 5 players)</div>
+
+        <button class="btn btn-primary" id="createRoomBtn">Create Online Room</button>
+
+        <div class="join-row" style="margin-top:10px;">
+          <input type="text" id="roomCodeInput" maxlength="5" placeholder="CODE" autocomplete="off" />
+          <button class="btn btn-secondary" id="joinRoomBtn">Join</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 1.5: CHOOSE ALPHABET BEFORE STARTING -->
+    <section id="screenChooseLetters" class="screen">
+      <div class="card">
+        <div class="lobby-hero">
+          <h2 id="chooseLettersTitle">Pick Your Letters</h2>
+          <p id="chooseLettersSubtitle">Choose the Start letter — the End letter will be random!</p>
+        </div>
+
+        <div class="letter-picker-row visible" style="margin:14px 0 18px; padding:14px 12px;">
+          <div class="picker-group">
+            <span id="preGameStartLabel">Start Letter</span>
+            <select id="preGameStartSelect" class="letter-select" style="font-size:22px; padding:12px;"></select>
+          </div>
+          <span style="color:var(--accent-primary); font-size:1.3rem; font-weight:900; margin-top:16px;">→</span>
+          <div class="picker-group">
+            <span id="preGameEndLabel">End Letter (Random)</span>
+            <select id="preGameEndSelect" class="letter-select" style="font-size:22px; padding:12px;" disabled></select>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" id="confirmLettersStartBtn">Start Game →</button>
+        <button class="btn btn-ghost" id="cancelChooseLettersBtn" style="margin-top:8px;">Back</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: WAITING ROOM -->
+    <section id="screenWaiting" class="screen">
+      <div class="card">
+        <div class="lobby-hero">
+          <h2>Waiting Room (<span id="waitingCountText">1</span> / 5)</h2>
+          <p>Share the room link on WhatsApp so up to 4 friends can join.</p>
+        </div>
+
+        <div class="room-code-box">
+          <div class="room-code-label">Room Code</div>
+          <div class="room-code-value" id="displayRoomCode">-----</div>
+        </div>
+
+        <div class="share-actions">
+          <button class="btn btn-secondary" id="copyLinkBtn">Copy Invite Link</button>
+          <button class="btn btn-primary" id="whatsappShareBtn">Share via WhatsApp</button>
+        </div>
+
+        <div class="player-slots" id="playerSlotsContainer"></div>
+
+        <div style="margin-top:14px; display:flex; gap:8px;">
+          <button class="btn btn-ghost" id="leaveRoomBtn" style="flex:1;">Leave</button>
+          <button class="btn btn-primary" id="startMatchBtn" style="flex:2;" disabled>Start 5-Round Match</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: ACTIVE ROUND -->
+    <section id="screenGame" class="screen">
+      <div class="hud-bar">
+        <div class="hud-top-row">
+          <div class="round-badge">
+            <span id="hudRoundText">ROUND 1 / 5</span>
+          </div>
+          <span id="hudDoneSummary" style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">0 / 2 locked in</span>
+        </div>
+        <div class="scoreboard-strip" id="hudScoreboard"></div>
+      </div>
+
+      <div class="timer-bar-wrap">
+        <div class="timer-bar-fill" id="timerBarFill"></div>
+      </div>
+
+      <div class="spinner-stage">
+        <div class="letter-card">
+          <div class="letter-tag">Starts With</div>
+          <div class="letter-char" id="startLetterDisplay">?</div>
+        </div>
+        <div class="spinner-arrow">
+          <span>→</span>
+          <span class="timer-num" id="timerText">30s</span>
+        </div>
+        <div class="letter-card end">
+          <div class="letter-tag">Ends With</div>
+          <div class="letter-char" id="endLetterDisplay">?</div>
+        </div>
+      </div>
+
+      <div class="word-dock">
+        <div class="preview-strip">
+          <span id="ruleHintText" style="color:var(--text-muted); font-weight:600;">Min 3 letters</span>
+          <span class="live-pts-pill invalid" id="livePointsBadge">0 pts</span>
+        </div>
+
+        <form class="word-form" id="wordForm">
+          <input
+            type="text"
+            id="wordInput"
+            class="word-input"
+            placeholder="TYPE WORD..."
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            enterkeyhint="send"
+          />
+          <button type="submit" class="btn btn-primary submit-btn" id="submitWordBtn">Lock In</button>
+        </form>
+
+        <div class="feedback-msg" id="feedbackMsg"></div>
+
+        <div class="dock-footer">
+          <div class="opponent-status" id="opponentStatusText">
+            <span class="status-dot dot-waiting"></span> Opponent is typing...
+          </div>
+          <button type="button" class="btn btn-danger" id="giveUpBtn">Give Up Round</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: ROUND RESULT -->
+    <section id="screenRoundResult" class="screen">
+      <div class="card">
+        <div class="result-banner">
+          <h3 id="roundResultTitle">Round 1 Complete!</h3>
+          <p id="roundResultSub" style="font-size:0.85rem; color:var(--text-muted); margin-top:4px;"></p>
+        </div>
+
+        <div class="comparison-grid">
+          <div class="comp-card" id="myResultCard">
+            <div style="font-size:0.78rem; color:var(--text-muted);" id="resMyName">You</div>
+            <div class="comp-word" id="resMyWord">—</div>
+            <div style="font-size:0.85rem; font-weight:700;" id="resMyPts">+0 pts</div>
+          </div>
+          <div class="comp-card" id="oppResultCard">
+            <div style="font-size:0.78rem; color:var(--text-muted);" id="resOppName">Opponent</div>
+            <div class="comp-word" id="resOppWord">—</div>
+            <div style="font-size:0.85rem; font-weight:700;" id="resOppPts">+0 pts</div>
+          </div>
+        </div>
+
+        <div class="sample-box">
+          <div class="sample-box-title">High-Scoring Sample Words</div>
+          <div class="sample-chips" id="sampleWordsList"></div>
+        </div>
+
+        <!-- Custom letter picker for next round when in Choose Letters mode -->
+        <div class="letter-picker-row" id="nextRoundLetterPicker" style="margin-bottom:10px;">
+          <div class="picker-group">
+            <span id="nextStartLabel">Next Start</span>
+            <select id="nextStartSelect" class="letter-select"></select>
+          </div>
+          <span style="color:var(--text-muted); font-weight:800; margin-top:14px;">→</span>
+          <div class="picker-group">
+            <span id="nextEndLabel">Next End</span>
+            <select id="nextEndSelect" class="letter-select"></select>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" id="nextRoundBtn">Next Round →</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 5: FINAL MATCH SUMMARY -->
+    <section id="screenFinal" class="screen">
+      <div class="card" style="text-align:center;">
+        <div style="font-size:2.4rem; margin-bottom:4px;">🏆</div>
+        <h2 style="font-family:'Outfit',sans-serif; font-size:1.6rem; font-weight:900;" id="finalWinnerHeading">Victory!</h2>
+        <p style="color:var(--text-muted); font-size:0.9rem; margin:6px 0 14px;" id="finalSummaryText"></p>
+
+        <div class="comparison-grid">
+          <div class="comp-card" id="finalMyCard">
+            <div style="font-size:0.8rem; color:var(--text-muted);" id="finalMyName">You</div>
+            <div style="font-family:'Outfit',sans-serif; font-size:1.9rem; font-weight:900;" id="finalMyTotal">0</div>
+          </div>
+          <div class="comp-card" id="finalOppCard">
+            <div style="font-size:0.8rem; color:var(--text-muted);" id="finalOppName">Opponent</div>
+            <div style="font-family:'Outfit',sans-serif; font-size:1.9rem; font-weight:900;" id="finalOppTotal">0</div>
+          </div>
+        </div>
+
+        <!-- Custom letter picker for starting a new rematch -->
+        <div class="letter-picker-row" id="rematchLetterPicker" style="margin-top:12px;">
+          <div class="picker-group">
+            <span id="rematchStartLabel">Start Letter</span>
+            <select id="rematchStartSelect" class="letter-select"></select>
+          </div>
+          <span style="color:var(--text-muted); font-weight:800; margin-top:14px;">→</span>
+          <div class="picker-group">
+            <span id="rematchEndLabel">End Letter</span>
+            <select id="rematchEndSelect" class="letter-select"></select>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:8px; margin-top:14px;">
+          <button class="btn btn-primary" id="rematchBtn">Play Rematch (Same Room)</button>
+          <button class="btn btn-ghost" id="backToLobbyBtn">Back to Lobby</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. CURATED SAMPLE WORDS & PAIR GENERATOR (GUARANTEED SOLVABLE PAIRS)
+    // =========================================================================
+    const WORD_BANK = [
+      "ACTION","ADVENTURE","AIRPORT","ALPHABET","AMAZING","ANCHOR","ANIMAL","APRICOT","ARCHITECT","ASTRONAUT",
+      "BALANCE","BALLOON","BANANA","BATTERY","BICYCLE","BLANKET","BLOSSOM","BOUNDARY","BRAVERY","BRIDGE",
+      "CABINET","CALENDAR","CAPTAIN","CARNIVAL","CASTLE","CHAMPION","CHAPTER","CHOCOLATE","COMPASS","CRYSTAL",
+      "DANCING","DAYLIGHT","DIAMOND","DINOSAUR","DISCOVER","DOLPHIN","DRAGONFLY","DYNAMIC","DOLOMITE","DURATION",
+      "ECLIPSE","ELEPHANT","ELEVATOR","EMERALD","ENERGY","ENGINEER","ENVELOPE","EVENING","EXPLORER","EXPRESS",
+      "FACTORY","FANTASY","FESTIVAL","FIREWORK","FLAMINGO","FORTRESS","FOUNTAIN","FREEDOM","FRIENDSHIP","FRONTIER",
+      "GALAXY","GARDEN","GIRAFFE","GLACIER","GOLDEN","GOVERNOR","GRATITUDE","GRAVITY","GUARDIAN","GUITARIST",
+      "HARMONY","HARVEST","HEADLINE","HERITAGE","HIGHWAY","HORIZON","HOSPITAL","HUMMINGBIRD","HURRICANE","HYDRATE",
+      "ICEBERG","IMAGINE","IMPACT","INFINITY","INNOCENT","INSPIRE","ISLANDER","IVORY","ILLUSION","IGNITION",
+      "JACKPOT","JASMINE","JAVELIN","JOURNEY","JUBILEE","JUNCTION","JUNGLE","JUSTICE","JUGGLER","JOURNAL",
+      "KANGAROO","KEYBOARD","KINGDOM","KITCHEN","KNIGHT","KNOWLEDGE","KALEIDOSCOPE","KINDNESS","KEYSTONE","KILOWATT",
+      "LABYRINTH","LANTERN","LAUGHTER","LAVENDER","LEGENDARY","LEOPARD","LIBERTY","LIGHTNING","LULLABY","LUMINOUS",
+      "MAGNETIC","MAJESTIC","MARATHON","MARVELOUS","MELODY","MEMORY","MERCHANT","MIDNIGHT","MOUNTAIN","MYSTERY",
+      "NAVIGATE","NECKLACE","NEIGHBOR","NIGHTFALL","NOTEBOOK","NOVELTY","NURTURE","NUTRIENT","NEBULA","NETWORK",
+      "OASIS","OBSERVE","OCEANIC","OCTOPUS","ODYSSEY","OLYMPIC","OPTIMIST","ORCHARD","ORCHESTRA","ORIGAMI",
+      "PAINTING","PARADISE","PASSPORT","PATIENCE","PAVILION","PENDULUM","PENGUIN","PHANTOM","PHOENIX","PLANET",
+      "QUARTER","QUARTZ","QUESTION","QUICKSAND","QUIETLY","QUIVER","QUOTATION","QUALITY","QUANTUM","QUEST",
+      "RAINBOW","RAINDROP","REACTOR","RECOVERY","REFLECT","REINDEER","REPUBLIC","RESOLVE","RHYTHM","RIVERSIDE",
+      "SAFARI","SANCTUARY","SAPPHIRE","SATELLITE","SCULPTURE","SEASHORE","SERENITY","SHADOW","SILHOUETTE","STARLIGHT",
+      "TAPESTRY","TELESCOPE","TEMPEST","TERRITORY","THUNDER","TIMELESS","TORTOISE","TRADITION","TREASURE","TRIUMPH",
+      "UMBRELLA","UNIVERSE","UPGRADE","UPLIFT","URGENCY","UTOPIA","ULTIMATE","UNIFORM","UNRAVEL","UPSTREAM",
+      "VACATION","VALIANT","VANILLA","VELOCITY","VENTURE","VIBRANT","VICTORY","VILLAGE","VOYAGER","VOLCANO",
+      "WANDERER","WATERFALL","WHISPER","WILDFIRE","WINDMILL","WINTER","WONDERFUL","WORKSHOP","WRESTLER","WRITING",
+      "XYLOPHONE","XENON","YEARBOOK","YELLOW","YESTERDAY","YOUTHFUL","ZEALOUS","ZEBRA","ZENITH","ZEPHYR","ZODIAC"
+    ];
+
+    // Short 3-to-5 letter common words so Easy AlphaBot plays casually
+    const EASY_BOT_WORDS = [
+      "ACT","AGE","AIM","AIR","AND","ANT","APE","ARC","ARM","ART","ASH","ASK","AWE","AXE","ACE","ADD",
+      "BAD","BAG","BAN","BAR","BAT","BAY","BED","BEE","BET","BIG","BIN","BIT","BOW","BOX","BOY","BUD","BUG","BUS","BUY",
+      "CAB","CAN","CAP","CAR","CAT","COB","COD","COG","COT","COW","CRY","CUB","CUP","CUT",
+      "DAB","DAM","DAY","DEN","DEW","DIG","DIM","DIP","DOG","DOT","DRY","DUE","DUG","DYE",
+      "EAR","EAT","EEL","EGG","ELF","ELK","ELM","END","ERA","EVE","EYE",
+      "FAN","FAR","FAT","FED","FEE","FEW","FIG","FIN","FIT","FIX","FLY","FOE","FOG","FOR","FOX","FRY","FUN","FUR",
+      "GAP","GAS","GEL","GEM","GET","GIG","GIN","GOD","GOT","GUM","GUN","GUT","GUY","GYM",
+      "HAD","HAM","HAS","HAT","HAY","HEN","HER","HID","HIM","HIP","HIS","HIT","HOG","HOP","HOT","HOW","HUB","HUG","HUM","HUT",
+      "ICE","ICY","ILL","INK","INN","ION","IRE","IVY",
+      "JAB","JAM","JAR","JAW","JAY","JET","JIG","JOB","JOG","JOT","JOY","JUG",
+      "KEG","KEY","KID","KIN","KIT",
+      "LAB","LAD","LAG","LAP","LAW","LAY","LED","LEG","LET","LID","LIE","LIP","LIT","LOG","LOT","LOW",
+      "MAD","MAN","MAP","MAT","MAY","MEN","MET","MIX","MOB","MOP","MUD","MUG",
+      "NAP","NET","NEW","NOD","NOR","NOT","NOW","NUT",
+      "OAK","OAR","OAT","ODD","OFF","OIL","OLD","ONE","ORB","ORE","OUR","OUT","OWL","OWN",
+      "PAD","PAL","PAN","PAT","PAW","PAY","PEA","PEN","PET","PIE","PIG","PIN","PIT","POD","POP","POT","PRO","PRY","PUB","PUN","PUP","PUT",
+      "RAG","RAM","RAN","RAP","RAT","RAW","RAY","RED","RIB","RID","RIM","RIP","ROB","ROD","ROT","ROW","RUB","RUG","RUN","RYE",
+      "SAD","SAP","SAT","SAW","SAY","SEA","SET","SEW","SHY","SIN","SIP","SIT","SIX","SKI","SKY","SLY","SOB","SOD","SON","SOW","SOY","SPA","SPY","SUB","SUM","SUN",
+      "TAB","TAG","TAN","TAP","TAR","TAX","TEA","TEN","THE","TIE","TIN","TIP","TOE","TON","TOP","TOY","TRY","TUB","TUG","TWO",
+      "URN","USE",
+      "VAN","VAT","VET","VIA","VOW",
+      "WAG","WAR","WAX","WAY","WEB","WED","WET","WHO","WHY","WIG","WIN","WIT","WOE","WON","WOO",
+      "YAK","YAM","YAP","YAW","YEA","YES","YET","YEW","YOU",
+      "ZAP","ZEN","ZIP","ZOO",
+      "AREA","ABLE","ARCH","ARMY","ATOM","AUNT","AUTO","AXIS",
+      "BABY","BACK","BALL","BAND","BANK","BARK","BARN","BASE","BATH","BEAR","BEAT","BELL","BELT","BEND","BEST","BIKE","BIRD","BLUE","BOAT","BODY","BONE","BOOK","BOOT","BORN","BOWL",
+      "CAKE","CALL","CALM","CAMP","CARD","CARE","CART","CASE","CASH","CAVE","CITY","CLAY","CLIP","CLUB","COAL","COAT","CODE","COIN","COLD","COOK","COOL","COPY","CORN","COST","CREW","CROP",
+      "DARK","DATA","DATE","DAWN","DEAL","DEAR","DECK","DEEP","DEER","DESK","DICE","DISH","DOCK","DOOR","DOWN","DRAW","DROP","DRUM","DUCK","DUST","DUTY",
+      "EACH","EARN","EAST","EASY","EDGE","ELSE","EVEN","EVER","EXIT","EYES",
+      "FACE","FACT","FAIR","FALL","FAME","FARM","FAST","FEAR","FEED","FEEL","FEET","FILE","FILL","FILM","FIND","FINE","FIRE","FIRM","FISH","FLAG","FLAT","FLOW","FOAM","FOLD","FOLK","FOOD","FOOT","FORD","FORM","FORT","FREE","FROG","FROM","FUEL","FULL","FUND",
+      "GAIN","GAME","GATE","GIFT","GIRL","GIVE","GLAD","GLOW","GOAL","GOAT","GOLD","GOLF","GOOD","GRAY","GROW","GULF",
+      "HAIR","HALF","HALL","HAND","HARD","HARM","HATE","HEAD","HEAR","HEAT","HEEL","HELP","HERO","HIGH","HILL","HINT","HOLD","HOLE","HOME","HOPE","HORN","HOST","HOUR","HUGE","HUNT","HURT",
+      "IDEA","IDLE","INCH","INTO","IRON","ITEM",
+      "JADE","JAZZ","JOIN","JOKE","JUMP","JUNE","JURY","JUST",
+      "KEEN","KEEP","KICK","KIND","KING","KISS","KITE","KNEE","KNOT",
+      "LACE","LACK","LADY","LAKE","LAMP","LAND","LANE","LAST","LATE","LEAD","LEAF","LEAN","LEFT","LEND","LIFE","LIFT","LIKE","LIME","LINE","LINK","LION","LIST","LIVE","LOAD","LOAN","LOCK","LONG","LOOK","LOOP","LORD","LOSE","LOSS","LOST","LOUD","LOVE","LUCK",
+      "MADE","MAIL","MAIN","MAKE","MALL","MANY","MARK","MASK","MASS","MATE","MEAL","MEAN","MEAT","MEET","MELT","MENU","MILE","MILK","MIND","MINE","MINT","MISS","MODE","MOOD","MOON","MORE","MOST","MOVE","MUCH","MUST",
+      "NAME","NAVY","NEAR","NEAT","NECK","NEED","NEST","NEWS","NEXT","NICE","NINE","NOON","NOSE","NOTE",
+      "OBEY","ODDS","ONCE","ONLY","OPEN","OVEN","OVER",
+      "PACE","PACK","PAGE","PAIN","PAIR","PALM","PARK","PART","PASS","PAST","PATH","PEAK","PEAR","PICK","PILE","PINE","PINK","PIPE","PLAN","PLAY","PLOT","POEM","POET","POLE","POND","POOL","POOR","PORT","POST","POUR","PRAY","PULL","PURE","PUSH",
+      "QUIZ",
+      "RACE","RAIL","RAIN","RANK","RARE","RATE","READ","REAL","REAR","RELY","RENT","REST","RICE","RICH","RIDE","RING","RISE","RISK","ROAD","ROCK","ROLE","ROLL","ROOF","ROOM","ROOT","ROPE","ROSE","RULE","RUSH",
+      "SAFE","SAIL","SALE","SALT","SAME","SAND","SAVE","SEAT","SEED","SEEK","SEEM","SELF","SELL","SEND","SHIP","SHOE","SHOP","SHOT","SHOW","SHUT","SIDE","SIGN","SILK","SING","SINK","SITE","SIZE","SKIN","SLIP","SLOW","SNOW","SOAP","SOFT","SOIL","SOLD","SOLE","SOME","SONG","SOON","SORT","SOUL","SOUP","SPIN","SPOT","STAR","STAY","STEP","STOP","SUCH","SUIT","SURE","SWIM",
+      "TAIL","TAKE","TALE","TALK","TALL","TANK","TAPE","TASK","TEAM","TEAR","TELL","TEND","TENT","TERM","TEST","TEXT","THAN","THAT","THEM","THEN","THEY","THIN","THIS","THUS","TIDE","TILE","TIME","TINY","TIRE","TONE","TOOL","TOUR","TOWN","TREE","TRIP","TRUE","TUBE","TUNE","TURN","TWIN","TYPE",
+      "UNIT","UPON","USED","USER",
+      "VAST","VERY","VIEW","VOTE",
+      "WAGE","WAIT","WAKE","WALK","WALL","WANT","WARM","WARN","WASH","WAVE","WEAK","WEAR","WEEK","WELL","WEST","WHAT","WHEN","WIDE","WIFE","WILD","WILL","WIND","WINE","WING","WIRE","WISE","WISH","WITH","WOOD","WORD","WORK","WORM","WRAP",
+      "YARD","YEAR","YOUR",
+      "ZERO","ZONE"
+    ];
+
+    const PAIR_MAP = {};
+    WORD_BANK.forEach(w => {
+      const key = w[0] + w[w.length - 1];
+      if (!PAIR_MAP[key]) PAIR_MAP[key] = [];
+      if (!PAIR_MAP[key].includes(w)) PAIR_MAP[key].push(w);
+    });
+
+    const EASY_PAIR_MAP = {};
+    EASY_BOT_WORDS.forEach(w => {
+      const key = w[0] + w[w.length - 1];
+      if (!EASY_PAIR_MAP[key]) EASY_PAIR_MAP[key] = [];
+      if (!EASY_PAIR_MAP[key].includes(w)) EASY_PAIR_MAP[key].push(w);
+    });
+
+    const VALID_PAIRS = Object.keys(PAIR_MAP);
+
+    // =========================================================================
+    // 2. CLOUD SYNC (FIREBASE FIRESTORE + SAME-DEVICE FALLBACK)
+    // =========================================================================
+    // To enable multiplayer across different phones on GitHub Pages,
+    // paste your Firebase project config object below (from Firebase Console).
+    const MANUAL_FIREBASE_CONFIG = null;
+    // Example:
+    // const MANUAL_FIREBASE_CONFIG = {
+    //   apiKey: "YOUR_API_KEY",
+    //   authDomain: "your-app.firebaseapp.com",
+    //   projectId: "your-app",
+    //   storageBucket: "your-app.appspot.com",
+    //   messagingSenderId: "123456789",
+    //   appId: "1:123456789:web:abcdef"
+    // };
+
+    const appId = typeof __app_id !== "undefined" ? __app_id : "alpharace-default";
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let firestoreReady = false;
+    let unsubscribeRoom = null;
+    const bc = ("BroadcastChannel" in window) ? new BroadcastChannel("alpharace_sync_channel") : null;
+    const memoryRooms = {};
+
+    async function initCloudSync() {
+      try {
+        const config = (typeof __firebase_config !== "undefined" && __firebase_config)
+          ? JSON.parse(__firebase_config)
+          : MANUAL_FIREBASE_CONFIG;
+
+        if (config) {
+          const app = initializeApp(config);
+          auth = getAuth(app);
+          db = getFirestore(app);
+
+          if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+            const cred = await signInWithCustomToken(auth, __initial_auth_token);
+            currentUser = cred.user;
+          } else {
+            const cred = await signInAnonymously(auth);
+            currentUser = cred.user;
+          }
+          firestoreReady = true;
+          document.getElementById("connectionBadge").textContent = "Cloud Sync Active";
+          return;
+        }
+      } catch (err) {
+        console.warn("Firestore unavailable, falling back to local tab sync:", err);
+      }
+      document.getElementById("connectionBadge").textContent = "Solo & Tab Sync";
+    }
+
+    initCloudSync();
+
+    // =========================================================================
+    // 3. GAME STATE & HELPERS
+    // =========================================================================
+    const TOTAL_ROUNDS = 5;
+    const MAX_PLAYERS = 5;
+
+    const DIFFICULTY_CONFIG = {
+      easy: {
+        label: "Easy",
+        timer: 30,
+        multiplier: 1.0,
+        botTimeoutChance: 0.15,
+        botSpeedMin: 3,
+        botSpeedMax: 9,
+        meta: "30s • 1.0x pts"
+      },
+      intermediate: {
+        label: "Intermediate",
+        timer: 20,
+        multiplier: 1.25,
+        botTimeoutChance: 0.05,
+        botSpeedMin: 10,
+        botSpeedMax: 18,
+        meta: "20s • 1.25x pts"
+      },
+      hard: {
+        label: "Hard",
+        timer: 15,
+        multiplier: 1.5,
+        botTimeoutChance: 0,
+        botSpeedMin: 18,
+        botSpeedMax: 25,
+        meta: "15s • 1.5x pts"
+      }
+    };
+
+    const state = {
+      mode: "online", // 'online' | 'solo'
+      difficulty: "easy", // 'easy' | 'intermediate' | 'hard'
+      alphabetMode: "choose", // 'random' | 'choose'
+      chooseTurn: "start", // alternates 'start' <-> 'end' after every game
+      customStart: "S",
+      customEnd: "E",
+      roomCode: null,
+      isHost: false,
+      playerId: "p_" + Math.random().toString(36).slice(2, 9),
+      playerName: "",
+      roomData: null,
+      pendingStartAction: null, // 'solo_start' | 'online_start' | 'next_round' | 'rematch'
+      roundTimerInterval: null,
+      timeLeft: DIFFICULTY_CONFIG.easy.timer,
+      roundStartTime: 0,
+      lastRenderedRound: 0,
+      lastRenderedPhase: ""
+    };
+
+    const $ = id => document.getElementById(id);
+
+    function getPlayersArray(room = state.roomData) {
+      if (!room || !room.players) return [];
+      return Object.values(room.players);
+    }
+
+    function getActiveConfig(room = state.roomData) {
+      const diffKey = (room && room.difficulty) || state.difficulty || "easy";
+      return DIFFICULTY_CONFIG[diffKey] || DIFFICULTY_CONFIG.easy;
+    }
+
+    function applyChooseTurnUI(prefix, turn = state.chooseTurn) {
+      const startSel = $(`${prefix}StartSelect`);
+      const endSel = $(`${prefix}EndSelect`);
+      const startLbl = $(`${prefix}StartLabel`);
+      const endLbl = $(`${prefix}EndLabel`);
+      if (!startSel || !endSel) return;
+
+      const isStartTurn = turn === "start";
+      startSel.disabled = !isStartTurn;
+      endSel.disabled = isStartTurn;
+      startSel.style.opacity = isStartTurn ? "1" : "0.45";
+      endSel.style.opacity = isStartTurn ? "0.45" : "1";
+
+      if (startLbl) startLbl.textContent = isStartTurn ? "Start Letter (Your Pick)" : "Start Letter (Random)";
+      if (endLbl) endLbl.textContent = isStartTurn ? "End Letter (Random)" : "End Letter (Your Pick)";
+    }
+
+    function getRandomLetter() {
+      const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      return letters[Math.floor(Math.random() * letters.length)];
+    }
+
+    // Cache live Datamuse API results per Start+End pair so rounds feel instant
+    const LIVE_PAIR_CACHE = {};
+
+    async function fetchLiveSampleWords(startChar, endChar) {
+      const key = startChar + endChar;
+      if (LIVE_PAIR_CACHE[key]) return LIVE_PAIR_CACHE[key];
+
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 2400);
+        const res = await fetch(`https://api.datamuse.com/words?sp=${startChar.toLowerCase()}*${endChar.toLowerCase()}&max=25`, {
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+        if (res.ok) {
+          const data = await res.json();
+          const words = data
+            .map(item => String(item.word || "").toUpperCase().replace(/[^A-Z]/g, ""))
+            .filter(w => w.length >= 3 && w[0] === startChar && w[w.length - 1] === endChar);
+          const unique = [...new Set(words)];
+          if (unique.length > 0) {
+            LIVE_PAIR_CACHE[key] = unique;
+            return unique;
+          }
+        }
+      } catch {
+        // Gracefully fall back to curated WORD_BANK if offline or slow
+      }
+      return PAIR_MAP[key] || [];
+    }
+
+    function getNextPair(pickerSource = "pregame") {
+      if (state.alphabetMode === "choose") {
+        let s = state.customStart;
+        let e = state.customEnd;
+        const turn = state.chooseTurn;
+        if (pickerSource === "pregame") {
+          s = $("preGameStartSelect").value;
+          e = $("preGameEndSelect").value;
+        } else if (pickerSource === "next" || pickerSource === true) {
+          s = $("nextStartSelect").value;
+          e = $("nextEndSelect").value;
+        } else if (pickerSource === "rematch") {
+          s = $("rematchStartSelect").value;
+          e = $("rematchEndSelect").value;
+        }
+
+        if (turn === "start") {
+          // Use a wide pool of valid ending letters so pairs vary greatly
+          const commonEnds = "ADEGHKLMNOPRSTWXY";
+          const pickedEnd = commonEnds[Math.floor(Math.random() * commonEnds.length)];
+          state.customStart = s;
+          state.customEnd = pickedEnd;
+          state.chooseTurn = "end";
+          return { start: s, end: pickedEnd };
+        } else {
+          // Use a wide pool of valid starting letters so pairs vary greatly
+          const commonStarts = "ABCDEFGHIJKLMNOPRSTUVW";
+          const pickedStart = commonStarts[Math.floor(Math.random() * commonStarts.length)];
+          state.customStart = pickedStart;
+          state.customEnd = e;
+          state.chooseTurn = "start";
+          return { start: pickedStart, end: e };
+        }
+      }
+      return pickRandomPair();
+    }
+
+    function openPreGameLetterPicker(action, titleText, btnText) {
+      state.pendingStartAction = action;
+      $("chooseLettersTitle").textContent = titleText;
+      $("chooseLettersSubtitle").textContent = state.chooseTurn === "start"
+        ? "Choose the Start letter — the End letter will be random!"
+        : "Choose the End letter — the Start letter will be random!";
+      $("confirmLettersStartBtn").textContent = btnText;
+      $("preGameStartSelect").value = state.customStart;
+      $("preGameEndSelect").value = state.customEnd;
+      applyChooseTurnUI("preGame", state.chooseTurn);
+      switchScreen("screenChooseLetters");
+    }
+
+    function populateLetterSelect(selectEl, defaultLetter) {
+      const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      selectEl.innerHTML = letters.split("").map(ch => `<option value="${ch}">${ch}</option>`).join("");
+      selectEl.value = defaultLetter;
+    }
+
+    function showToast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function switchScreen(screenId) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      $(screenId).classList.add("active");
+    }
+
+    function generateRoomCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "";
+      for (let i = 0; i < 5; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return code;
+    }
+
+    function pickRandomPair() {
+      // Pick from a broad A–Z alphabet instead of only the small WORD_BANK pairs
+      const startPool = "ABCDEFGHIJKLMNOPRSTUVW";
+      const endPool = "ADEGHKLMNOPRSTWXY";
+      let start = startPool[Math.floor(Math.random() * startPool.length)];
+      let end = endPool[Math.floor(Math.random() * endPool.length)];
+      if (start === end) {
+        end = endPool[(endPool.indexOf(end) + 3) % endPool.length];
+      }
+      return { start, end };
+    }
+
+    function calculatePoints(word, startChar, endChar, secondsRemaining, multiplier = 1.0) {
+      const clean = word.trim().toUpperCase().replace(/[^A-Z]/g, "");
+      if (clean.length < 3) return { valid: false, points: 0, reason: "At least 3 letters required" };
+      if (clean[0] !== startChar) return { valid: false, points: 0, reason: `Must start with "${startChar}"` };
+      if (clean[clean.length - 1] !== endChar) return { valid: false, points: 0, reason: `Must end with "${endChar}"` };
+
+      const lengthPts = clean.length * 15;
+      const speedBonus = Math.max(0, Math.round(secondsRemaining * 1.5));
+      const total = Math.round((lengthPts + speedBonus) * multiplier);
+      return { valid: true, points: total, lengthPts, speedBonus };
+    }
+
+    async function verifyDictionaryWord(word) {
+      const clean = word.trim().toLowerCase();
+      if (WORD_BANK.includes(clean.toUpperCase())) return true;
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 2200);
+        const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(clean)}`, {
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+        if (res.ok) return true;
+        if (res.status === 404) return false;
+        return true;
+      } catch {
+        return /^[a-z]{3,}$/.test(clean);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    // =========================================================================
+    // 4. ROOM PERSISTENCE & REALTIME LISTENER
+    // =========================================================================
+    function getRoomDocRef(code) {
+      return doc(db, "artifacts", appId, "public", "data", "alpharace_rooms", code);
+    }
+
+    async function writeRoom(code, data) {
+      memoryRooms[code] = JSON.parse(JSON.stringify(data));
+      if (bc) bc.postMessage({ code, data });
+
+      if (firestoreReady && currentUser) {
+        try {
+          await setDoc(getRoomDocRef(code), data);
+        } catch (err) {
+          console.error("Firestore write error:", err);
+        }
+      }
+    }
+
+    async function readRoom(code) {
+      if (firestoreReady && currentUser) {
+        try {
+          const snap = await getDoc(getRoomDocRef(code));
+          if (snap.exists()) {
+            const data = snap.data();
+            memoryRooms[code] = data;
+            return data;
+          }
+        } catch (err) {
+          console.error("Firestore read error:", err);
+        }
+      }
+      return memoryRooms[code] || null;
+    }
+
+    function listenToRoom(code) {
+      stopListening();
+
+      if (bc) {
+        bc.onmessage = (ev) => {
+          if (ev.data && ev.data.code === code) {
+            memoryRooms[code] = ev.data.data;
+            renderState(ev.data.data);
+          }
+        };
+      }
+
+      if (firestoreReady && currentUser) {
+        unsubscribeRoom = onSnapshot(
+          getRoomDocRef(code),
+          (snap) => {
+            if (snap.exists()) {
+              const data = snap.data();
+              memoryRooms[code] = data;
+              renderState(data);
+            }
+          },
+          (err) => {
+            console.error("Room listener error:", err);
+          }
+        );
+      }
+    }
+
+    function stopListening() {
+      if (unsubscribeRoom) {
+        unsubscribeRoom();
+        unsubscribeRoom = null;
+      }
+    }
+
+    // =========================================================================
+    // 5. LOBBY & WAITING ROOM ACTIONS
+    // =========================================================================
+    // Populate A-Z letter pickers
+    populateLetterSelect($("preGameStartSelect"), state.customStart);
+    populateLetterSelect($("preGameEndSelect"), state.customEnd);
+    populateLetterSelect($("nextStartSelect"), state.customStart);
+    populateLetterSelect($("nextEndSelect"), state.customEnd);
+    populateLetterSelect($("rematchStartSelect"), state.customStart);
+    populateLetterSelect($("rematchEndSelect"), state.customEnd);
+
+    $("difficultyControl").addEventListener("click", (e) => {
+      const btn = e.target.closest(".seg-btn");
+      if (!btn) return;
+      const diff = btn.dataset.diff;
+      if (!DIFFICULTY_CONFIG[diff]) return;
+      state.difficulty = diff;
+      $("difficultyControl").querySelectorAll(".seg-btn").forEach(b => b.classList.toggle("active", b === btn));
+      $("difficultyMetaText").textContent = DIFFICULTY_CONFIG[diff].meta;
+      $("soloPracticeBtn").textContent = `🤖 Play vs AlphaBot (${DIFFICULTY_CONFIG[diff].label})`;
+    });
+
+    // Alphabet mode segmented toggle
+    $("alphabetModeControl").addEventListener("click", (e) => {
+      const btn = e.target.closest(".seg-btn");
+      if (!btn) return;
+      state.alphabetMode = btn.dataset.mode;
+      $("alphabetModeControl").querySelectorAll(".seg-btn").forEach(b => b.classList.toggle("active", b === btn));
+      const isChoose = state.alphabetMode === "choose";
+      $("alphabetModeMeta").textContent = isChoose ? "Pick before start" : "Auto-spin";
+    });
+
+    $("confirmLettersStartBtn").addEventListener("click", async () => {
+      const pair = getNextPair("pregame");
+      const action = state.pendingStartAction;
+      state.pendingStartAction = null;
+
+      if (action === "solo_start") {
+        launchSoloGame(pair);
+      } else if (action === "online_start") {
+        await launchOnlineMatch(pair);
+      }
+    });
+
+    $("cancelChooseLettersBtn").addEventListener("click", () => {
+      const action = state.pendingStartAction;
+      state.pendingStartAction = null;
+      if (action === "online_start") {
+        switchScreen("screenWaiting");
+      } else {
+        switchScreen("screenLobby");
+      }
+    });
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const inviteCode = urlParams.get("room");
+    if (inviteCode) {
+      const cleanCode = inviteCode.toUpperCase().slice(0, 5);
+      $("roomCodeInput").value = cleanCode;
+      setTimeout(() => {
+        showToast(`Invite loaded for Room ${cleanCode} — enter your name & tap Join!`);
+        $("playerNameInput").focus();
+      }, 300);
+    }
+
+    $("createRoomBtn").addEventListener("click", async () => {
+      const name = ($("playerNameInput").value.trim() || "Player 1").slice(0, 16);
+      state.playerName = name;
+      state.mode = "online";
+      state.isHost = true;
+      state.roomCode = generateRoomCode();
+
+      const pair = pickRandomPair();
+      const initialRoom = {
+        code: state.roomCode,
+        phase: "waiting",
+        hostId: state.playerId,
+        difficulty: state.difficulty,
+        alphabetMode: state.alphabetMode,
+        round: 1,
+        startChar: pair.start,
+        endChar: pair.end,
+        roundStartedAt: 0,
+        players: {
+          [state.playerId]: { id: state.playerId, name, score: 0, word: "", roundPts: 0, done: false }
+        }
+      };
+
+      $("createRoomBtn").disabled = true;
+      await writeRoom(state.roomCode, initialRoom);
+      $("createRoomBtn").disabled = false;
+
+      enterWaitingRoom(initialRoom);
+      listenToRoom(state.roomCode);
+    });
+
+    $("joinRoomBtn").addEventListener("click", async () => {
+      const code = $("roomCodeInput").value.trim().toUpperCase();
+      if (code.length < 4) {
+        showToast("Enter a valid 5-character room code");
+        return;
+      }
+      const name = ($("playerNameInput").value.trim() || "Player").slice(0, 16);
+      state.playerName = name;
+      state.mode = "online";
+      state.isHost = false;
+      state.roomCode = code;
+
+      $("joinRoomBtn").disabled = true;
+      const room = await readRoom(code);
+      $("joinRoomBtn").disabled = false;
+
+      if (!room) {
+        showToast("Room not found — check code or try Play vs AlphaBot");
+        return;
+      }
+
+      const players = room.players || {};
+      if (!players[state.playerId] && Object.keys(players).length >= MAX_PLAYERS) {
+        showToast(`Room is full (max ${MAX_PLAYERS} players)`);
+        return;
+      }
+
+      players[state.playerId] = { id: state.playerId, name, score: 0, word: "", roundPts: 0, done: false };
+      room.players = players;
+      await writeRoom(code, room);
+
+      enterWaitingRoom(room);
+      listenToRoom(code);
+    });
+
+    $("soloPracticeBtn").addEventListener("click", () => {
+      const name = ($("playerNameInput").value.trim() || "You").slice(0, 16);
+      state.playerName = name;
+      state.mode = "solo";
+      state.isHost = true;
+      state.roomCode = "SOLO";
+
+      if (state.alphabetMode === "choose") {
+        openPreGameLetterPicker("solo_start", "Choose Letters First", "Start vs AlphaBot →");
+      } else {
+        launchSoloGame(pickRandomPair());
+      }
+    });
+
+    function launchSoloGame(pair) {
+      state.lastRenderedRound = 0;
+      state.lastRenderedPhase = "";
+      state.roomData = {
+        code: "SOLO",
+        phase: "playing",
+        hostId: state.playerId,
+        difficulty: state.difficulty,
+        alphabetMode: state.alphabetMode,
+        round: 1,
+        startChar: pair.start,
+        endChar: pair.end,
+        roundStartedAt: Date.now(),
+        players: {
+          [state.playerId]: { id: state.playerId, name: state.playerName, score: 0, word: "", roundPts: 0, done: false },
+          bot: { id: "bot", name: `AlphaBot (${DIFFICULTY_CONFIG[state.difficulty].label})`, score: 0, word: "", roundPts: 0, done: false }
+        }
+      };
+      renderState(state.roomData);
+    }
+
+    function enterWaitingRoom(room) {
+      state.roomData = room;
+      state.lastRenderedRound = 0;
+      state.lastRenderedPhase = "";
+      $("displayRoomCode").textContent = room.code;
+      renderWaitingSlots(room);
+      switchScreen("screenWaiting");
+    }
+
+    function getShareUrl() {
+      // Ensure GitHub Pages and local paths always produce a clean ?room=CODE link
+      const url = new URL(window.location.href);
+      url.search = "";
+      url.hash = "";
+      url.searchParams.set("room", state.roomCode);
+      return url.toString();
+    }
+
+    $("copyLinkBtn").addEventListener("click", async () => {
+      if (!state.roomCode) return;
+      const link = getShareUrl();
+      try {
+        await navigator.clipboard.writeText(link);
+        showToast("Invite link copied!");
+      } catch {
+        const temp = document.createElement("textarea");
+        temp.value = link;
+        temp.style.position = "fixed";
+        temp.style.opacity = "0";
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          document.execCommand("copy");
+          showToast("Invite link copied!");
+        } catch {
+          showToast("Room Code: " + state.roomCode);
+        }
+        document.body.removeChild(temp);
+      }
+    });
+
+    $("whatsappShareBtn").addEventListener("click", () => {
+      if (!state.roomCode) return;
+      const link = getShareUrl();
+      const text = `Join my AlphaRace word battle! Room Code: ${state.roomCode}\n${link}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
+    });
+
+    $("leaveRoomBtn").addEventListener("click", () => {
+      stopListening();
+      clearInterval(state.roundTimerInterval);
+      state.roomCode = null;
+      state.roomData = null;
+      switchScreen("screenLobby");
+    });
+
+    function renderWaitingSlots(room) {
+      const players = getPlayersArray(room);
+      $("waitingCountText").textContent = players.length;
+
+      let html = "";
+      players.forEach(p => {
+        const isHostBadge = p.id === room.hostId ? "HOST" : "READY";
+        html += `
+          <div class="player-slot">
+            <span><span class="status-dot dot-online"></span><strong>${escapeHtml(p.name)}</strong></span>
+            <span style="font-size:0.75rem; color:var(--accent-success); font-weight:700;">${isHostBadge}</span>
+          </div>`;
+      });
+
+      const openSlots = MAX_PLAYERS - players.length;
+      for (let i = 0; i < openSlots; i++) {
+        html += `
+          <div class="player-slot" style="opacity:0.65;">
+            <span><span class="status-dot dot-waiting"></span><span style="color:var(--text-muted);">Open slot...</span></span>
+            <span style="font-size:0.72rem; color:var(--accent-warning); font-weight:700;">OPEN</span>
+          </div>`;
+      }
+      $("playerSlotsContainer").innerHTML = html;
+
+      if (state.isHost) {
+        $("startMatchBtn").disabled = players.length < 2;
+        $("startMatchBtn").textContent = players.length < 2
+          ? "Need at least 2 Players"
+          : `Start Game (${players.length}/${MAX_PLAYERS} Players)`;
+      } else {
+        $("startMatchBtn").disabled = true;
+        $("startMatchBtn").textContent = "Waiting for Host...";
+      }
+    }
+    $("startMatchBtn").addEventListener("click", async () => {
+      if (!state.isHost || !state.roomData) return;
+      const players = getPlayersArray(state.roomData);
+      if (players.length < 2) {
+        showToast("Need at least 2 players to start!");
+        return;
+      }
+      // Start the match immediately once clicked (no extra pre-game screen)
+      const pair = state.alphabetMode === "choose" ? getNextPair("pregame") : pickRandomPair();
+      await launchOnlineMatch(pair);
+    });
+
+    async function launchOnlineMatch(pair) {
+      const resetPlayers = {};
+      getPlayersArray(state.roomData).forEach(p => {
+        resetPlayers[p.id] = { ...p, score: 0, word: "", roundPts: 0, done: false };
+      });
+      const updated = {
+        ...state.roomData,
+        phase: "playing",
+        difficulty: state.difficulty,
+        alphabetMode: state.alphabetMode,
+        round: 1,
+        startChar: pair.start,
+        endChar: pair.end,
+        roundStartedAt: Date.now(),
+        players: resetPlayers
+      };
+      await writeRoom(state.roomCode, updated);
+      renderState(updated);
+    }
+
+    // =========================================================================
+    // 6. STATE RENDERER
+    // =========================================================================
+    function renderState(room) {
+      state.roomData = room;
+      const players = getPlayersArray(room);
+      const me = (room.players && room.players[state.playerId]) || players[0];
+
+      if (room.phase === "waiting") {
+        switchScreen("screenWaiting");
+        renderWaitingSlots(room);
+        return;
+      }
+
+      if (room.phase === "playing") {
+        const isNewRound = (state.lastRenderedRound !== room.round || state.lastRenderedPhase !== "playing");
+        state.lastRenderedRound = room.round;
+        state.lastRenderedPhase = "playing";
+
+        switchScreen("screenGame");
+        $("hudRoundText").textContent = `ROUND ${room.round} / ${TOTAL_ROUNDS}`;
+
+        const doneCount = players.filter(p => p.done).length;
+        $("hudDoneSummary").textContent = `${doneCount} / ${players.length} locked in`;
+
+        $("hudScoreboard").innerHTML = players
+          .sort((a, b) => b.score - a.score)
+          .map(p => `
+            <div class="score-pill ${p.id === state.playerId ? "is-me" : ""} ${p.done ? "is-done" : ""}">
+              <span class="p-name">${escapeHtml(p.name)}</span>
+              <span class="p-pts">${p.score}</span>
+            </div>
+          `).join("");
+
+        if (isNewRound) {
+          $("wordInput").value = "";
+          $("wordInput").disabled = false;
+          $("submitWordBtn").disabled = false;
+          $("giveUpBtn").disabled = false;
+          $("feedbackMsg").textContent = "";
+          updateLivePointsPreview();
+          animateSpinners(room.startChar, room.endChar);
+          startRoundTimer(room.roundStartedAt);
+          setTimeout(() => $("wordInput").focus(), 420);
+        }
+
+        const pendingOthers = players.filter(p => p.id !== state.playerId && !p.done).length;
+        if (pendingOthers === 0) {
+          $("opponentStatusText").innerHTML = `<span class="status-dot dot-online"></span> Everyone locked in!`;
+        } else {
+          $("opponentStatusText").innerHTML = `<span class="status-dot dot-waiting"></span> Waiting on ${pendingOthers} player${pendingOthers > 1 ? "s" : ""}...`;
+        }
+
+        if (state.isHost && doneCount === players.length && players.length > 0) {
+          finalizeRound(room);
+        }
+        return;
+      }
+
+      if (room.phase === "round_result") {
+        state.lastRenderedPhase = "round_result";
+        clearInterval(state.roundTimerInterval);
+        switchScreen("screenRoundResult");
+
+        $("roundResultTitle").textContent = `Round ${room.round} of ${TOTAL_ROUNDS} Complete`;
+
+        const sorted = [...players].sort((a, b) => b.roundPts - a.roundPts);
+        const topPts = sorted[0] ? sorted[0].roundPts : 0;
+        const winners = sorted.filter(p => p.roundPts === topPts && topPts > 0);
+
+        $("roundResultSub").textContent = winners.length === 1
+          ? `${winners[0].name} wins Round ${room.round}!`
+          : (winners.length > 1 ? `Tie round between ${winners.map(w => w.name).join(" & ")}!` : "No points scored this round.");
+
+        $("roundResultTitle").parentElement.nextElementSibling.innerHTML = sorted.map(p => `
+          <div class="comp-card ${p.roundPts === topPts && topPts > 0 ? "winner" : ""}">
+            <div style="font-size:0.78rem; color:var(--text-muted);">${escapeHtml(p.name)}</div>
+            <div class="comp-word">${escapeHtml(p.word || "(No word)")}</div>
+            <div style="font-size:0.82rem; font-weight:700;">+${p.roundPts} pts (Total: ${p.score})</div>
+          </div>
+        `).join("");
+
+        const samples = PAIR_MAP[room.startChar + room.endChar] || [];
+        if (samples.length > 0) {
+          $("sampleWordsList").innerHTML = samples.slice(0, 6).map(w => `<span class="chip">${w}</span>`).join("");
+        } else {
+          $("sampleWordsList").innerHTML = `<span style="font-size:0.78rem; color:var(--text-muted);">Loading dictionary words for ${room.startChar}→${room.endChar}...</span>`;
+        }
+
+        // Fetch fresh high-scoring sample words from the live Datamuse dictionary data bank
+        fetchLiveSampleWords(room.startChar, room.endChar).then(liveWords => {
+          if (state.roomData && state.roomData.phase === "round_result" &&
+              state.roomData.startChar === room.startChar && state.roomData.endChar === room.endChar) {
+            if (liveWords.length > 0) {
+              const sortedLive = [...liveWords].sort((a, b) => b.length - a.length);
+              $("sampleWordsList").innerHTML = sortedLive.slice(0, 6).map(w => `<span class="chip">${w}</span>`).join("");
+            } else {
+              $("sampleWordsList").innerHTML = `<span style="font-size:0.78rem; color:var(--text-muted);">Any valid dictionary word starting with ${room.startChar} and ending with ${room.endChar} counts!</span>`;
+            }
+          }
+        });
+
+        const canPickNext = state.isHost && (room.round < TOTAL_ROUNDS) && ((room.alphabetMode || state.alphabetMode) === "choose");
+        $("nextRoundLetterPicker").classList.toggle("visible", canPickNext);
+        if (canPickNext) {
+          $("nextStartSelect").value = room.startChar;
+          $("nextEndSelect").value = room.endChar;
+          applyChooseTurnUI("next", state.chooseTurn);
+        }
+
+        if (state.isHost) {
+          $("nextRoundBtn").disabled = false;
+          $("nextRoundBtn").textContent = room.round >= TOTAL_ROUNDS ? "See Final Results 🏆" : `Start Round ${room.round + 1} →`;
+        } else {
+          $("nextRoundBtn").disabled = true;
+          $("nextRoundBtn").textContent = "Waiting for host to continue...";
+        }
+        return;
+      }
+
+      if (room.phase === "finished") {
+        state.lastRenderedPhase = "finished";
+        clearInterval(state.roundTimerInterval);
+        switchScreen("screenFinal");
+
+        const sorted = [...players].sort((a, b) => b.score - a.score);
+        const topScore = sorted[0] ? sorted[0].score : 0;
+        const champs = sorted.filter(p => p.score === topScore);
+
+        if (champs.length === 1) {
+          $("finalWinnerHeading").textContent = `${champs[0].name} Wins!`;
+          $("finalSummaryText").textContent = `Champion with ${topScore} points`;
+        } else {
+          $("finalWinnerHeading").textContent = "Draw Game!";
+          $("finalSummaryText").textContent = `Tied at ${topScore} points!`;
+        }
+
+        $("screenFinal").querySelector(".comparison-grid").innerHTML = sorted.map((p, idx) => `
+          <div class="comp-card ${p.score === topScore ? "winner" : ""}">
+            <div style="font-size:0.76rem; color:var(--text-muted);">#${idx + 1} ${escapeHtml(p.name)}</div>
+            <div style="font-family:'Outfit',sans-serif; font-size:1.75rem; font-weight:900;">${p.score}</div>
+          </div>
+        `).join("");
+
+        if (state.isHost) {
+          const canPickRematch = ((room.alphabetMode || state.alphabetMode) === "choose");
+          $("rematchLetterPicker").classList.toggle("visible", canPickRematch);
+          if (canPickRematch) {
+            $("rematchStartSelect").value = state.customStart;
+            $("rematchEndSelect").value = state.customEnd;
+            applyChooseTurnUI("rematch", state.chooseTurn);
+          }
+          $("rematchBtn").disabled = false;
+          $("rematchBtn").textContent = "Play Rematch (Same Room)";
+        } else {
+          $("rematchLetterPicker").classList.remove("visible");
+          $("rematchBtn").disabled = true;
+          $("rematchBtn").textContent = "Waiting for Host Rematch...";
+        }
+      }
+    }
+
+    // =========================================================================
+    // 7. SPINNER ANIMATION, LIVE PREVIEW & WORD SUBMISSION
+    // =========================================================================
+    function animateSpinners(targetStart, targetEnd) {
+      const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      let ticks = 0;
+      const spinInterval = setInterval(() => {
+        ticks++;
+        $("startLetterDisplay").textContent = alphabet[Math.floor(Math.random() * 26)];
+        $("endLetterDisplay").textContent = alphabet[Math.floor(Math.random() * 26)];
+        if (ticks >= 10) {
+          clearInterval(spinInterval);
+          $("startLetterDisplay").textContent = targetStart;
+          $("endLetterDisplay").textContent = targetEnd;
+          $("ruleHintText").textContent = `${targetStart} • • • ${targetEnd} (3+ letters)`;
+        }
+      }, 40);
+    }
+
+    function startRoundTimer(startedAt) {
+      clearInterval(state.roundTimerInterval);
+      state.roundStartTime = startedAt || Date.now();
+      const cfg = getActiveConfig();
+      const duration = cfg.timer;
+
+      const updateTick = () => {
+        const elapsed = (Date.now() - state.roundStartTime) / 1000;
+        const remaining = Math.max(0, duration - elapsed);
+        state.timeLeft = remaining;
+
+        $("timerText").textContent = `${Math.ceil(remaining)}s`;
+        const pct = (remaining / duration) * 100;
+        $("timerBarFill").style.width = `${pct}%`;
+
+        if (remaining <= 7) {
+          $("timerBarFill").style.background = "var(--accent-danger)";
+        } else if (remaining <= 15) {
+          $("timerBarFill").style.background = "var(--accent-warning)";
+        } else {
+          $("timerBarFill").style.background = "linear-gradient(90deg, var(--accent-success), var(--accent-primary))";
+        }
+
+        updateLivePointsPreview();
+
+        if (remaining <= 0) {
+          clearInterval(state.roundTimerInterval);
+          handleTimeExpired();
+        }
+      };
+
+      updateTick();
+      state.roundTimerInterval = setInterval(updateTick, 250);
+    }
+
+    function updateLivePointsPreview() {
+      if (!state.roomData || state.roomData.phase !== "playing") return;
+      const cfg = getActiveConfig();
+      const raw = $("wordInput").value;
+      const calc = calculatePoints(raw, state.roomData.startChar, state.roomData.endChar, state.timeLeft, cfg.multiplier);
+      const badge = $("livePointsBadge");
+      if (!badge) return;
+
+      if (calc.valid) {
+        badge.textContent = `+${calc.points} pts`;
+        badge.classList.remove("invalid");
+      } else {
+        badge.textContent = "0 pts";
+        badge.classList.add("invalid");
+      }
+    }
+
+    $("wordInput").addEventListener("input", () => {
+      $("feedbackMsg").textContent = "";
+      updateLivePointsPreview();
+    });
+
+    $("wordForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!state.roomData || state.roomData.phase !== "playing") return;
+
+      const cfg = getActiveConfig();
+      const raw = $("wordInput").value.trim().toUpperCase().replace(/[^A-Z]/g, "");
+      const calc = calculatePoints(raw, state.roomData.startChar, state.roomData.endChar, state.timeLeft, cfg.multiplier);
+
+      if (!calc.valid) {
+        $("feedbackMsg").style.color = "var(--accent-danger)";
+        $("feedbackMsg").textContent = calc.reason;
+        return;
+      }
+
+      $("submitWordBtn").disabled = true;
+      $("feedbackMsg").style.color = "var(--accent-primary)";
+      $("feedbackMsg").textContent = "Checking dictionary...";
+
+      const isRealWord = await verifyDictionaryWord(raw);
+      if (!isRealWord) {
+        $("submitWordBtn").disabled = false;
+        $("feedbackMsg").style.color = "var(--accent-danger)";
+        $("feedbackMsg").textContent = `"${raw}" not found in dictionary — try another!`;
+        return;
+      }
+
+      $("feedbackMsg").style.color = "var(--accent-success)";
+      $("feedbackMsg").textContent = `Locked in "${raw}" for +${calc.points} pts!`;
+      $("wordInput").disabled = true;
+      $("giveUpBtn").disabled = true;
+
+      await recordMyRoundResult(raw, calc.points);
+    });
+
+    $("giveUpBtn").addEventListener("click", async () => {
+      if (!state.roomData || state.roomData.phase !== "playing") return;
+      $("wordInput").disabled = true;
+      $("submitWordBtn").disabled = true;
+      $("giveUpBtn").disabled = true;
+      $("feedbackMsg").style.color = "var(--text-muted)";
+      $("feedbackMsg").textContent = "You gave up this round (0 pts).";
+      await recordMyRoundResult("(Gave Up)", 0);
+    });
+
+    async function handleTimeExpired() {
+      if (!state.roomData || state.roomData.phase !== "playing") return;
+      const me = state.roomData.players && state.roomData.players[state.playerId];
+      if (me && !me.done) {
+        $("wordInput").disabled = true;
+        $("submitWordBtn").disabled = true;
+        $("giveUpBtn").disabled = true;
+        await recordMyRoundResult("(Time Out)", 0);
+      }
+      if (state.isHost) {
+        const latest = state.mode === "solo" ? state.roomData : await readRoom(state.roomCode);
+        if (latest && latest.phase === "playing") {
+          await finalizeRound(latest);
+        }
+      }
+    }
+
+    async function recordMyRoundResult(word, pts) {
+      if (state.mode === "solo") {
+        const room = state.roomData;
+        const cfg = getActiveConfig(room);
+        const diffKey = room.difficulty || state.difficulty;
+        const me = room.players[state.playerId];
+        const bot = room.players.bot;
+
+        me.word = word;
+        me.roundPts = pts;
+        me.score += pts;
+        me.done = true;
+
+        // Difficulty-scaled AlphaBot (powered by live Datamuse dictionary + local fallback)
+        const pairKey = room.startChar + room.endChar;
+        const shortPool = EASY_PAIR_MAP[pairKey] || [];
+        const bankPool = PAIR_MAP[pairKey] || [];
+        const livePool = await fetchLiveSampleWords(room.startChar, room.endChar);
+        const didBotTimeOut = Math.random() < cfg.botTimeoutChance;
+
+        if (didBotTimeOut) {
+          bot.word = "(Time Out)";
+          bot.roundPts = 0;
+        } else {
+          let botWord = "";
+          const allPool = [...new Set([...shortPool, ...bankPool, ...livePool])];
+          if (diffKey === "easy") {
+            const easyPool = allPool.filter(w => w.length >= 3 && w.length <= 5);
+            if (easyPool.length > 0) {
+              botWord = easyPool[Math.floor(Math.random() * easyPool.length)];
+            } else if (allPool.length > 0) {
+              botWord = [...allPool].sort((a, b) => a.length - b.length)[0];
+            }
+          } else if (diffKey === "intermediate") {
+            const midPool = allPool.filter(w => w.length >= 5 && w.length <= 7);
+            if (midPool.length > 0) {
+              botWord = midPool[Math.floor(Math.random() * midPool.length)];
+            } else if (allPool.length > 0) {
+              botWord = allPool[Math.floor(Math.random() * allPool.length)];
+            }
+          } else {
+            const longPool = allPool.filter(w => w.length >= 7);
+            if (longPool.length > 0) {
+              botWord = longPool[Math.floor(Math.random() * longPool.length)];
+            } else if (allPool.length > 0) {
+              botWord = [...allPool].sort((a, b) => b.length - a.length)[0];
+            }
+          }
+
+          if (!botWord) {
+            bot.word = "(No Match)";
+            bot.roundPts = 0;
+          } else {
+            const speedBonus = cfg.botSpeedMin + Math.floor(Math.random() * (cfg.botSpeedMax - cfg.botSpeedMin + 1));
+            const botPts = Math.round((botWord.length * 15 + speedBonus) * cfg.multiplier);
+            bot.word = botWord;
+            bot.roundPts = botPts;
+            bot.score += botPts;
+          }
+        }
+        bot.done = true;
+
+        room.phase = "round_result";
+        renderState(room);
+        return;
+      }
+
+      const fresh = await readRoom(state.roomCode);
+      if (!fresh || fresh.phase !== "playing" || !fresh.players || !fresh.players[state.playerId]) return;
+
+      const me = fresh.players[state.playerId];
+      if (me.done) return;
+
+      me.word = word;
+      me.roundPts = pts;
+      me.score += pts;
+      me.done = true;
+
+      const allDone = Object.values(fresh.players).every(p => p.done);
+      if (allDone) {
+        fresh.phase = "round_result";
+      }
+
+      await writeRoom(state.roomCode, fresh);
+      renderState(fresh);
+    }
+
+    async function finalizeRound(room) {
+      if (room.phase !== "playing") return;
+      const updated = { ...room, phase: "round_result" };
+      await writeRoom(state.roomCode, updated);
+      renderState(updated);
+    }
+
+    $("nextRoundBtn").addEventListener("click", async () => {
+      const room = state.roomData;
+      if (!room || !state.isHost) return;
+
+      if (room.round >= TOTAL_ROUNDS) {
+        const finished = { ...room, phase: "finished" };
+        if (state.mode === "solo") {
+          renderState(finished);
+        } else {
+          await writeRoom(state.roomCode, finished);
+          renderState(finished);
+        }
+        return;
+      }
+
+      const pair = getNextPair("next");
+      const resetPlayers = {};
+      getPlayersArray(room).forEach(p => {
+        resetPlayers[p.id] = { ...p, word: "", roundPts: 0, done: false };
+      });
+      const nextRoom = {
+        ...room,
+        phase: "playing",
+        round: room.round + 1,
+        startChar: pair.start,
+        endChar: pair.end,
+        roundStartedAt: Date.now(),
+        players: resetPlayers
+      };
+
+      if (state.mode === "solo") {
+        renderState(nextRoom);
+      } else {
+        await writeRoom(state.roomCode, nextRoom);
+        renderState(nextRoom);
+      }
+    });
+
+    $("rematchBtn").addEventListener("click", async () => {
+      const room = state.roomData;
+      if (!room || !state.isHost) return;
+      const pair = getNextPair("rematch");
+      const resetPlayers = {};
+      getPlayersArray(room).forEach(p => {
+        resetPlayers[p.id] = { ...p, score: 0, word: "", roundPts: 0, done: false };
+      });
+      const resetRoom = {
+        ...room,
+        phase: "playing",
+        round: 1,
+        startChar: pair.start,
+        endChar: pair.end,
+        roundStartedAt: Date.now(),
+        players: resetPlayers
+      };
+      if (state.mode === "solo") {
+        renderState(resetRoom);
+      } else {
+        await writeRoom(state.roomCode, resetRoom);
+        renderState(resetRoom);
+      }
+    });
+
+    $("backToLobbyBtn").addEventListener("click", () => {
+      stopListening();
+      clearInterval(state.roundTimerInterval);
+      switchScreen("screenLobby");
+    });
+  </script>
+</body>
+</html>
