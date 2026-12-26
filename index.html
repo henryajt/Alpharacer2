@@ -1296,9 +1296,16 @@
       const players = getPlayersArray(room).filter(p => p.id !== "bot");
       if (room && Array.isArray(room.playerOrder) && room.playerOrder.length > 0) {
         const valid = room.playerOrder.filter(id => room.players && room.players[id] && id !== "bot");
-        if (valid.length > 0) return valid;
+        if (valid.length === players.length && valid.length > 0) return valid;
       }
-      return players.map(p => p.id);
+      // Stable order: host first, then all other players
+      return players
+        .sort((a, b) => {
+          if (a.id === room?.hostId) return -1;
+          if (b.id === room?.hostId) return 1;
+          return a.id.localeCompare(b.id);
+        })
+        .map(p => p.id);
     }
 
     function getActiveChooser(room = state.roomData) {
@@ -1839,9 +1846,11 @@
         showToast("Need at least 2 players to start!");
         return;
       }
-      // Start the match immediately once clicked (no extra pre-game screen)
-      const pair = state.alphabetMode === "choose" ? getNextPair("pregame") : pickRandomPair();
-      await launchOnlineMatch(pair);
+      if (state.alphabetMode === "choose") {
+        openPreGameLetterPicker("online_start", "Choose Round 1 Letter", "Start Match →");
+      } else {
+        await launchOnlineMatch(pickRandomPair());
+      }
     });
 
     async function launchOnlineMatch(pair) {
@@ -2271,6 +2280,15 @@
       const allDone = Object.values(fresh.players).every(p => p.done);
       if (allDone) {
         fresh.phase = "round_result";
+        if (!Array.isArray(fresh.playerOrder) || fresh.playerOrder.length === 0) {
+          fresh.playerOrder = getChooserOrder(fresh);
+        }
+        if (typeof fresh.chooserIndex !== "number") {
+          fresh.chooserIndex = fresh.playerOrder.length > 1 ? 1 : 0;
+        }
+        if (fresh.chooseTurn !== "start" && fresh.chooseTurn !== "end") {
+          fresh.chooseTurn = "end";
+        }
       }
 
       await writeRoom(state.roomCode, fresh);
