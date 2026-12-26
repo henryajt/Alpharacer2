@@ -1093,8 +1093,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getDatabase, ref, set, get, onValue, off } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
     // =========================================================================
     // 1. CURATED SAMPLE WORDS & PAIR GENERATOR (GUARANTEED SOLVABLE PAIRS)
@@ -1196,56 +1195,36 @@
     const VALID_PAIRS = Object.keys(PAIR_MAP);
 
     // =========================================================================
-    // 2. CLOUD SYNC (FIREBASE FIRESTORE + SAME-DEVICE FALLBACK)
+    // 2. CLOUD SYNC (FIREBASE REALTIME DATABASE + SAME-DEVICE FALLBACK)
     // =========================================================================
-    // To enable multiplayer across different phones on GitHub Pages,
-    // paste your Firebase project config object below (from Firebase Console).
-    const MANUAL_FIREBASE_CONFIG = null;
-    // Example:
-    // const MANUAL_FIREBASE_CONFIG = {
-    //   apiKey: "YOUR_API_KEY",
-    //   authDomain: "your-app.firebaseapp.com",
-    //   projectId: "your-app",
-    //   storageBucket: "your-app.appspot.com",
-    //   messagingSenderId: "123456789",
-    //   appId: "1:123456789:web:abcdef"
-    // };
+    const MANUAL_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBKvle45FtUflwc-hRfS9-U8VGh7meI0FM",
+      authDomain: "alpharace-94236.firebaseapp.com",
+      databaseURL: "https://alpharace-94236-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "alpharace-94236",
+      storageBucket: "alpharace-94236.firebasestorage.app",
+      messagingSenderId: "1038652282208",
+      appId: "1:1038652282208:web:be4b31f65441ff60173a05",
+      measurementId: "G-0RWHWW4SSZ"
+    };
 
-    const appId = typeof __app_id !== "undefined" ? __app_id : "alpharace-default";
     let db = null;
-    let auth = null;
-    let currentUser = null;
-    let firestoreReady = false;
-    let unsubscribeRoom = null;
+    let rtdbReady = false;
+    let activeRoomRef = null;
+    let activeRoomListener = null;
     const bc = ("BroadcastChannel" in window) ? new BroadcastChannel("alpharace_sync_channel") : null;
     const memoryRooms = {};
 
     async function initCloudSync() {
       try {
-        const config = (typeof __firebase_config !== "undefined" && __firebase_config)
-          ? JSON.parse(__firebase_config)
-          : MANUAL_FIREBASE_CONFIG;
-
-        if (config) {
-          const app = initializeApp(config);
-          auth = getAuth(app);
-          db = getFirestore(app);
-
-          if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
-            const cred = await signInWithCustomToken(auth, __initial_auth_token);
-            currentUser = cred.user;
-          } else {
-            const cred = await signInAnonymously(auth);
-            currentUser = cred.user;
-          }
-          firestoreReady = true;
-          document.getElementById("connectionBadge").textContent = "Cloud Sync Active";
-          return;
-        }
+        const app = initializeApp(MANUAL_FIREBASE_CONFIG);
+        db = getDatabase(app);
+        rtdbReady = true;
+        document.getElementById("connectionBadge").textContent = "Cloud Sync Active";
       } catch (err) {
-        console.warn("Firestore unavailable, falling back to local tab sync:", err);
+        console.warn("Realtime Database unavailable, falling back to local tab sync:", err);
+        document.getElementById("connectionBadge").textContent = "Solo & Tab Sync";
       }
-      document.getElementById("connectionBadge").textContent = "Solo & Tab Sync";
     }
 
     initCloudSync();
@@ -1498,36 +1477,36 @@
     }
 
     // =========================================================================
-    // 4. ROOM PERSISTENCE & REALTIME LISTENER
+    // 4. ROOM PERSISTENCE & REALTIME LISTENER (REALTIME DATABASE)
     // =========================================================================
-    function getRoomDocRef(code) {
-      return doc(db, "artifacts", appId, "public", "data", "alpharace_rooms", code);
+    function getRoomRef(code) {
+      return ref(db, `rooms/${code}`);
     }
 
     async function writeRoom(code, data) {
       memoryRooms[code] = JSON.parse(JSON.stringify(data));
       if (bc) bc.postMessage({ code, data });
 
-      if (firestoreReady && currentUser) {
+      if (rtdbReady && db) {
         try {
-          await setDoc(getRoomDocRef(code), data);
+          await set(getRoomRef(code), data);
         } catch (err) {
-          console.error("Firestore write error:", err);
+          console.error("Realtime DB write error:", err);
         }
       }
     }
 
     async function readRoom(code) {
-      if (firestoreReady && currentUser) {
+      if (rtdbReady && db) {
         try {
-          const snap = await getDoc(getRoomDocRef(code));
+          const snap = await get(getRoomRef(code));
           if (snap.exists()) {
-            const data = snap.data();
+            const data = snap.val();
             memoryRooms[code] = data;
             return data;
           }
         } catch (err) {
-          console.error("Firestore read error:", err);
+          console.error("Realtime DB read error:", err);
         }
       }
       return memoryRooms[code] || null;
@@ -1545,12 +1524,13 @@
         };
       }
 
-      if (firestoreReady && currentUser) {
-        unsubscribeRoom = onSnapshot(
-          getRoomDocRef(code),
+      if (rtdbReady && db) {
+        activeRoomRef = getRoomRef(code);
+        activeRoomListener = onValue(
+          activeRoomRef,
           (snap) => {
             if (snap.exists()) {
-              const data = snap.data();
+              const data = snap.val();
               memoryRooms[code] = data;
               renderState(data);
             }
@@ -1563,9 +1543,10 @@
     }
 
     function stopListening() {
-      if (unsubscribeRoom) {
-        unsubscribeRoom();
-        unsubscribeRoom = null;
+      if (activeRoomRef && activeRoomListener) {
+        off(activeRoomRef, "value", activeRoomListener);
+        activeRoomRef = null;
+        activeRoomListener = null;
       }
     }
 
