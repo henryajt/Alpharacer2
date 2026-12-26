@@ -1292,6 +1292,31 @@
       return Object.values(room.players);
     }
 
+    function getChooserOrder(room = state.roomData) {
+      const players = getPlayersArray(room).filter(p => p.id !== "bot");
+      if (room && Array.isArray(room.playerOrder) && room.playerOrder.length > 0) {
+        const valid = room.playerOrder.filter(id => room.players && room.players[id] && id !== "bot");
+        if (valid.length > 0) return valid;
+      }
+      return players.map(p => p.id);
+    }
+
+    function getActiveChooser(room = state.roomData) {
+      const order = getChooserOrder(room);
+      if (order.length === 0) return { id: state.playerId, name: state.playerName || "You", index: 0, order: [] };
+      const idx = (typeof room?.chooserIndex === "number" ? room.chooserIndex : 0) % order.length;
+      const id = order[idx];
+      const name = (room.players && room.players[id] && room.players[id].name) || "Player";
+      return { id, name, index: idx, order };
+    }
+
+    function getRoomChooseTurn(room = state.roomData) {
+      if (room && (room.chooseTurn === "start" || room.chooseTurn === "end")) {
+        return room.chooseTurn;
+      }
+      return state.chooseTurn || "start";
+    }
+
     function getActiveConfig(room = state.roomData) {
       const diffKey = (room && room.difficulty) || state.difficulty || "easy";
       return DIFFICULTY_CONFIG[diffKey] || DIFFICULTY_CONFIG.easy;
@@ -1350,11 +1375,11 @@
       return PAIR_MAP[key] || [];
     }
 
-    function getNextPair(pickerSource = "pregame") {
-      if (state.alphabetMode === "choose") {
+    function getNextPair(pickerSource = "pregame", explicitTurn = null) {
+      if ((state.roomData?.alphabetMode || state.alphabetMode) === "choose") {
         let s = state.customStart;
         let e = state.customEnd;
-        const turn = state.chooseTurn;
+        const turn = explicitTurn || getRoomChooseTurn(state.roomData);
         if (pickerSource === "pregame") {
           s = $("preGameStartSelect").value;
           e = $("preGameEndSelect").value;
@@ -1373,7 +1398,7 @@
           state.customStart = s;
           state.customEnd = pickedEnd;
           state.chooseTurn = "end";
-          return { start: s, end: pickedEnd };
+          return { start: s, end: pickedEnd, nextTurn: "end" };
         } else {
           // Use a wide pool of valid starting letters so pairs vary greatly
           const commonStarts = "ABCDEFGHIJKLMNOPRSTUVW";
@@ -1381,10 +1406,11 @@
           state.customStart = pickedStart;
           state.customEnd = e;
           state.chooseTurn = "start";
-          return { start: pickedStart, end: e };
+          return { start: pickedStart, end: e, nextTurn: "start" };
         }
       }
-      return pickRandomPair();
+      const p = pickRandomPair();
+      return { ...p, nextTurn: state.chooseTurn };
     }
 
     function openPreGameLetterPicker(action, titleText, btnText) {
@@ -1820,14 +1846,19 @@
 
     async function launchOnlineMatch(pair) {
       const resetPlayers = {};
-      getPlayersArray(state.roomData).forEach(p => {
+      const allPlayers = getPlayersArray(state.roomData);
+      allPlayers.forEach(p => {
         resetPlayers[p.id] = { ...p, score: 0, word: "", roundPts: 0, done: false };
       });
+      const order = allPlayers.filter(p => p.id !== "bot").map(p => p.id);
       const updated = {
         ...state.roomData,
         phase: "playing",
         difficulty: state.difficulty,
         alphabetMode: state.alphabetMode,
+        playerOrder: order,
+        chooserIndex: order.length > 1 ? 1 % order.length : 0,
+        chooseTurn: pair.nextTurn || "end",
         round: 1,
         startChar: pair.start,
         endChar: pair.end,
@@ -1940,20 +1971,32 @@
           }
         });
 
-        const canPickNext = state.isHost && (room.round < TOTAL_ROUNDS) && ((room.alphabetMode || state.alphabetMode) === "choose");
-        $("nextRoundLetterPicker").classList.toggle("visible", canPickNext);
-        if (canPickNext) {
+        const isChooseMode = (room.alphabetMode || state.alphabetMode) === "choose";
+        const chooser = getActiveChooser(room);
+        const turnToPick = getRoomChooseTurn(room);
+        const isMyTurnToPick = isChooseMode && (room.round < TOTAL_ROUNDS) && (chooser.id === state.playerId || state.mode === "solo");
+
+        $("nextRoundLetterPicker").classList.toggle("visible", isMyTurnToPick);
+        if (isMyTurnToPick) {
           $("nextStartSelect").value = room.startChar;
           $("nextEndSelect").value = room.endChar;
-          applyChooseTurnUI("next", state.chooseTurn);
+          applyChooseTurnUI("next", turnToPick);
         }
 
-        if (state.isHost) {
-          $("nextRoundBtn").disabled = false;
-          $("nextRoundBtn").textContent = room.round >= TOTAL_ROUNDS ? "See Final Results 🏆" : `Start Round ${room.round + 1} →`;
+        if (room.round >= TOTAL_ROUNDS) {
+          $("nextRoundBtn").disabled = !state.isHost;
+          $("nextRoundBtn").textContent = state.isHost ? "See Final Results 🏆" : "Waiting for host...";
+        } else if (isChooseMode) {
+          if (isMyTurnToPick) {
+            $("nextRoundBtn").disabled = false;
+            $("nextRoundBtn").textContent = `Pick ${turnToPick.toUpperCase()} & Start Round ${room.round + 1} →`;
+          } else {
+            $("nextRoundBtn").disabled = true;
+            $("nextRoundBtn").textContent = `Waiting for ${chooser.name} to pick ${turnToPick.toUpperCase()}...`;
+          }
         } else {
-          $("nextRoundBtn").disabled = true;
-          $("nextRoundBtn").textContent = "Waiting for host to continue...";
+          $("nextRoundBtn").disabled = !state.isHost;
+          $("nextRoundBtn").textContent = state.isHost ? `Start Round ${room.round + 1} →` : "Waiting for host to continue...";
         }
         return;
       }
@@ -1982,14 +2025,24 @@
           </div>
         `).join("");
 
-        if (state.isHost) {
-          const canPickRematch = ((room.alphabetMode || state.alphabetMode) === "choose");
-          $("rematchLetterPicker").classList.toggle("visible", canPickRematch);
-          if (canPickRematch) {
-            $("rematchStartSelect").value = state.customStart;
-            $("rematchEndSelect").value = state.customEnd;
-            applyChooseTurnUI("rematch", state.chooseTurn);
-          }
+        const isChooseRematch = ((room.alphabetMode || state.alphabetMode) === "choose");
+        const rematchChooser = getActiveChooser(room);
+        const rematchTurn = getRoomChooseTurn(room);
+        const canPickRematch = isChooseRematch && (rematchChooser.id === state.playerId || state.mode === "solo");
+
+        if (canPickRematch) {
+          $("rematchLetterPicker").classList.add("visible");
+          $("rematchStartSelect").value = state.customStart;
+          $("rematchEndSelect").value = state.customEnd;
+          applyChooseTurnUI("rematch", rematchTurn);
+          $("rematchBtn").disabled = false;
+          $("rematchBtn").textContent = `Pick ${rematchTurn.toUpperCase()} & Play Rematch`;
+        } else if (isChooseRematch) {
+          $("rematchLetterPicker").classList.remove("visible");
+          $("rematchBtn").disabled = true;
+          $("rematchBtn").textContent = `Waiting for ${rematchChooser.name} to pick ${rematchTurn.toUpperCase()}...`;
+        } else if (state.isHost) {
+          $("rematchLetterPicker").classList.remove("visible");
           $("rematchBtn").disabled = false;
           $("rematchBtn").textContent = "Play Rematch (Same Room)";
         } else {
@@ -2233,9 +2286,10 @@
 
     $("nextRoundBtn").addEventListener("click", async () => {
       const room = state.roomData;
-      if (!room || !state.isHost) return;
+      if (!room) return;
 
       if (room.round >= TOTAL_ROUNDS) {
+        if (!state.isHost) return;
         const finished = { ...room, phase: "finished" };
         if (state.mode === "solo") {
           renderState(finished);
@@ -2246,7 +2300,16 @@
         return;
       }
 
-      const pair = getNextPair("next");
+      const isChooseMode = (room.alphabetMode || state.alphabetMode) === "choose";
+      const chooser = getActiveChooser(room);
+      const canAdvance = isChooseMode
+        ? (chooser.id === state.playerId || state.mode === "solo")
+        : state.isHost;
+      if (!canAdvance) return;
+
+      const pair = getNextPair("next", getRoomChooseTurn(room));
+      const order = getChooserOrder(room);
+      const nextChooserIndex = order.length > 0 ? (chooser.index + 1) % order.length : 0;
       const resetPlayers = {};
       getPlayersArray(room).forEach(p => {
         resetPlayers[p.id] = { ...p, word: "", roundPts: 0, done: false };
@@ -2257,6 +2320,9 @@
         round: room.round + 1,
         startChar: pair.start,
         endChar: pair.end,
+        playerOrder: order,
+        chooserIndex: nextChooserIndex,
+        chooseTurn: pair.nextTurn || (getRoomChooseTurn(room) === "start" ? "end" : "start"),
         roundStartedAt: Date.now(),
         players: resetPlayers
       };
@@ -2271,8 +2337,17 @@
 
     $("rematchBtn").addEventListener("click", async () => {
       const room = state.roomData;
-      if (!room || !state.isHost) return;
-      const pair = getNextPair("rematch");
+      if (!room) return;
+      const isChooseMode = (room.alphabetMode || state.alphabetMode) === "choose";
+      const chooser = getActiveChooser(room);
+      const canRematch = isChooseMode
+        ? (chooser.id === state.playerId || state.mode === "solo")
+        : state.isHost;
+      if (!canRematch) return;
+
+      const pair = getNextPair("rematch", getRoomChooseTurn(room));
+      const order = getChooserOrder(room);
+      const nextChooserIndex = order.length > 0 ? (chooser.index + 1) % order.length : 0;
       const resetPlayers = {};
       getPlayersArray(room).forEach(p => {
         resetPlayers[p.id] = { ...p, score: 0, word: "", roundPts: 0, done: false };
@@ -2283,6 +2358,9 @@
         round: 1,
         startChar: pair.start,
         endChar: pair.end,
+        playerOrder: order,
+        chooserIndex: nextChooserIndex,
+        chooseTurn: pair.nextTurn || (getRoomChooseTurn(room) === "start" ? "end" : "start"),
         roundStartedAt: Date.now(),
         players: resetPlayers
       };
