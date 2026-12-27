@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content" />
-  <title>AlphaRace — 2-Player Online Word Race</title>
+  <title>AlphaRace — Online Word Race</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -67,6 +67,7 @@
       justify-content: space-between;
       padding: 6px 4px;
       flex-shrink: 0;
+      gap: 8px;
     }
 
     .brand {
@@ -96,16 +97,38 @@
       -webkit-text-fill-color: transparent;
     }
 
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     .mode-pill {
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       font-weight: 700;
-      padding: 4px 10px;
+      padding: 4px 9px;
       border-radius: 999px;
       background: rgba(56, 189, 248, 0.15);
       color: var(--accent-primary);
       border: 1px solid rgba(56, 189, 248, 0.35);
       text-transform: uppercase;
       letter-spacing: 0.05em;
+    }
+
+    .hof-top-btn {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.16);
+      color: var(--accent-warning);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      cursor: pointer;
+    }
+
+    .hof-top-btn:active {
+      transform: scale(0.96);
     }
 
     /* Cards & Screens */
@@ -173,7 +196,7 @@
       padding: 12px 14px;
       color: var(--text-main);
       font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 16px; /* Prevents iOS Safari auto-zoom */
+      font-size: 16px;
       font-weight: 600;
       outline: none;
       transition: border-color 0.2s, box-shadow 0.2s;
@@ -241,6 +264,13 @@
 
     .btn-bot-highlight:hover {
       filter: brightness(1.06);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #1c1917;
+      font-weight: 800;
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.25);
     }
 
     .btn-danger {
@@ -416,15 +446,6 @@
       font-size: 1.05rem;
     }
 
-    .player-score-block {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .player-score-block.right {
-      text-align: right;
-    }
-
     .p-name {
       font-size: 0.75rem;
       color: var(--text-muted);
@@ -474,7 +495,6 @@
       transition: width 0.25s linear, background-color 0.3s ease;
     }
 
-    /* Compact Spinner Stage so keyboard never covers input */
     .spinner-stage {
       display: flex;
       align-items: center;
@@ -535,7 +555,6 @@
       color: var(--accent-warning);
     }
 
-    /* Word Entry Dock — Always pinned comfortably above keyboard */
     .word-dock {
       background: rgba(30, 41, 59, 0.95);
       border: 1px solid var(--border-subtle);
@@ -679,7 +698,86 @@
       gap: 6px;
     }
 
-    /* Segmented Controls for Difficulty & Alphabet Mode */
+    /* Highlighted Best Word of the Game & Hall of Fame Styles */
+    .highlight-banner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .hof-spot {
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.9));
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      border-radius: var(--radius-md);
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .hof-spot.blue {
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .hof-spot-label {
+      font-size: 0.66rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-warning);
+      margin-bottom: 4px;
+    }
+
+    .hof-spot.blue .hof-spot-label {
+      color: var(--accent-primary);
+    }
+
+    .hof-spot-value {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: #fff;
+      word-break: break-word;
+    }
+
+    .hof-spot-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .hof-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      margin-top: 6px;
+    }
+
+    .hof-table th, .hof-table td {
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border-subtle);
+      text-align: left;
+    }
+
+    .hof-table th {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .hof-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .hof-rank {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 900;
+      color: var(--accent-warning);
+      width: 28px;
+    }
+
+    /* Segmented Controls */
     .setting-block {
       margin-bottom: 12px;
     }
@@ -774,7 +872,7 @@
       border-radius: 9px;
       padding: 7px 10px;
       font-family: 'Outfit', sans-serif;
-      font-size: 16px; /* Prevents iOS auto-zoom */
+      font-size: 16px;
       font-weight: 800;
       text-align: center;
       cursor: pointer;
@@ -817,7 +915,6 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    /* Compact adjustments for short mobile screens when soft keyboard is open */
     @media (max-height: 540px) {
       .top-bar { display: none; }
       .app-shell { gap: 6px; }
@@ -835,7 +932,10 @@
         <span class="brand-badge">A→Z</span>
         <span class="brand-title">AlphaRace</span>
       </div>
-      <span class="mode-pill" id="connectionBadge">Connecting...</span>
+      <div class="top-actions">
+        <button type="button" class="hof-top-btn" id="openHofBtn">🏆 Hall of Fame</button>
+        <span class="mode-pill" id="connectionBadge">Connecting...</span>
+      </div>
     </header>
 
     <!-- SCREEN 1: LOBBY -->
@@ -864,7 +964,7 @@
           </div>
         </div>
 
-        <!-- Alphabet Mode Selector (Letters picked right before game starts) -->
+        <!-- Alphabet Mode Selector -->
         <div class="setting-block">
           <div class="setting-label">
             <span>Alphabet Mode</span>
@@ -1015,7 +1115,7 @@
           <p id="roundResultSub" style="font-size:0.85rem; color:var(--text-muted); margin-top:4px;"></p>
         </div>
 
-        <div class="comparison-grid">
+        <div class="comparison-grid" id="roundCompGrid">
           <div class="comp-card" id="myResultCard">
             <div style="font-size:0.78rem; color:var(--text-muted);" id="resMyName">You</div>
             <div class="comp-word" id="resMyWord">—</div>
@@ -1033,7 +1133,6 @@
           <div class="sample-chips" id="sampleWordsList"></div>
         </div>
 
-        <!-- Custom letter picker for next round when in Choose Letters mode -->
         <div class="letter-picker-row" id="nextRoundLetterPicker" style="margin-bottom:10px;">
           <div class="picker-group">
             <span id="nextStartLabel">Next Start</span>
@@ -1055,18 +1154,23 @@
       <div class="card" style="text-align:center;">
         <div style="font-size:2.4rem; margin-bottom:4px;">🏆</div>
         <h2 style="font-family:'Outfit',sans-serif; font-size:1.6rem; font-weight:900;" id="finalWinnerHeading">Victory!</h2>
-        <p style="color:var(--text-muted); font-size:0.9rem; margin:6px 0 14px;" id="finalSummaryText"></p>
+        <p style="color:var(--text-muted); font-size:0.9rem; margin:6px 0 10px;" id="finalSummaryText"></p>
 
-        <div class="comparison-grid">
-          <div class="comp-card" id="finalMyCard">
-            <div style="font-size:0.8rem; color:var(--text-muted);" id="finalMyName">You</div>
-            <div style="font-family:'Outfit',sans-serif; font-size:1.9rem; font-weight:900;" id="finalMyTotal">0</div>
+        <!-- Highlight: Winner & Highest-Scoring Word of the Game -->
+        <div class="highlight-banner">
+          <div class="hof-spot">
+            <div class="hof-spot-label">👑 Game Winner</div>
+            <div class="hof-spot-value" id="finalSpotWinner">—</div>
+            <div class="hof-spot-sub" id="finalSpotWinnerPts">0 pts</div>
           </div>
-          <div class="comp-card" id="finalOppCard">
-            <div style="font-size:0.8rem; color:var(--text-muted);" id="finalOppName">Opponent</div>
-            <div style="font-family:'Outfit',sans-serif; font-size:1.9rem; font-weight:900;" id="finalOppTotal">0</div>
+          <div class="hof-spot blue">
+            <div class="hof-spot-label">⚡ Best Word of Game</div>
+            <div class="hof-spot-value" id="finalSpotBestWord">—</div>
+            <div class="hof-spot-sub" id="finalSpotBestWordMeta">No word yet</div>
           </div>
         </div>
+
+        <div class="comparison-grid" id="finalStandingsGrid"></div>
 
         <!-- Custom letter picker for starting a new rematch -->
         <div class="letter-picker-row" id="rematchLetterPicker" style="margin-top:12px;">
@@ -1083,8 +1187,68 @@
 
         <div style="display:flex; flex-direction:column; gap:8px; margin-top:14px;">
           <button class="btn btn-primary" id="rematchBtn">Play Rematch (Same Room)</button>
+          <button class="btn btn-gold" id="finalViewHofBtn">🏆 View All-Time Hall of Fame</button>
           <button class="btn btn-ghost" id="backToLobbyBtn">Back to Lobby</button>
         </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 6: HALL OF FAME (ALL-TIME) -->
+    <section id="screenHallOfFame" class="screen">
+      <div class="card">
+        <div class="lobby-hero" style="padding-bottom:8px;">
+          <h2>🏆 Hall of Fame</h2>
+          <p>All-time highest player score & highest-scoring word across AlphaRace.</p>
+        </div>
+
+        <!-- All-Time Champions Spotlight -->
+        <div class="highlight-banner">
+          <div class="hof-spot">
+            <div class="hof-spot-label">👑 All-Time High Score</div>
+            <div class="hof-spot-value" id="hofAllTimeScoreVal">—</div>
+            <div class="hof-spot-sub" id="hofAllTimeScoreMeta">No games yet</div>
+          </div>
+          <div class="hof-spot blue">
+            <div class="hof-spot-label">⚡ All-Time Best Word</div>
+            <div class="hof-spot-value" id="hofAllTimeWordVal">—</div>
+            <div class="hof-spot-sub" id="hofAllTimeWordMeta">No words yet</div>
+          </div>
+        </div>
+
+        <div class="segmented-control two-col" id="hofTabs" style="margin: 10px 0;">
+          <button type="button" class="seg-btn active" data-tab="scores">Top Player Scores</button>
+          <button type="button" class="seg-btn" data-tab="words">Top Scoring Words</button>
+        </div>
+
+        <div id="hofScoresPanel">
+          <table class="hof-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Player</th>
+                <th>Score</th>
+                <th>Diff</th>
+              </tr>
+            </thead>
+            <tbody id="hofScoresBody"></tbody>
+          </table>
+        </div>
+
+        <div id="hofWordsPanel" style="display:none;">
+          <table class="hof-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Word</th>
+                <th>Player</th>
+                <th>Pts</th>
+              </tr>
+            </thead>
+            <tbody id="hofWordsBody"></tbody>
+          </table>
+        </div>
+
+        <button class="btn btn-ghost" id="closeHofBtn" style="margin-top:14px;">Back</button>
       </div>
     </section>
   </div>
@@ -1093,10 +1257,10 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getDatabase, ref, set, get, onValue, off } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+    import { getDatabase, ref, set, get, push, onValue, off } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
     // =========================================================================
-    // 1. CURATED SAMPLE WORDS & PAIR GENERATOR (GUARANTEED SOLVABLE PAIRS)
+    // 1. CURATED SAMPLE WORDS & PAIR GENERATOR
     // =========================================================================
     const WORD_BANK = [
       "ACTION","ADVENTURE","AIRPORT","ALPHABET","AMAZING","ANCHOR","ANIMAL","APRICOT","ARCHITECT","ASTRONAUT",
@@ -1125,7 +1289,6 @@
       "XYLOPHONE","XENON","YEARBOOK","YELLOW","YESTERDAY","YOUTHFUL","ZEALOUS","ZEBRA","ZENITH","ZEPHYR","ZODIAC"
     ];
 
-    // Short 3-to-5 letter common words so Easy AlphaBot plays casually
     const EASY_BOT_WORDS = [
       "ACT","AGE","AIM","AIR","AND","ANT","APE","ARC","ARM","ART","ASH","ASK","AWE","AXE","ACE","ADD",
       "BAD","BAG","BAN","BAR","BAT","BAY","BED","BEE","BET","BIG","BIN","BIT","BOW","BOX","BOY","BUD","BUG","BUS","BUY",
@@ -1192,8 +1355,6 @@
       if (!EASY_PAIR_MAP[key].includes(w)) EASY_PAIR_MAP[key].push(w);
     });
 
-    const VALID_PAIRS = Object.keys(PAIR_MAP);
-
     // =========================================================================
     // 2. CLOUD SYNC (FIREBASE REALTIME DATABASE + SAME-DEVICE FALLBACK)
     // =========================================================================
@@ -1234,6 +1395,7 @@
     // =========================================================================
     const TOTAL_ROUNDS = 5;
     const MAX_PLAYERS = 5;
+    const LOCAL_HOF_KEY = "alpharace_hof_alltime_v1";
 
     const DIFFICULTY_CONFIG = {
       easy: {
@@ -1266,10 +1428,10 @@
     };
 
     const state = {
-      mode: "online", // 'online' | 'solo'
-      difficulty: "easy", // 'easy' | 'intermediate' | 'hard'
-      alphabetMode: "choose", // 'random' | 'choose'
-      chooseTurn: "start", // alternates 'start' <-> 'end' after every game
+      mode: "online",
+      difficulty: "easy",
+      alphabetMode: "choose",
+      chooseTurn: "start",
       customStart: "S",
       customEnd: "E",
       roomCode: null,
@@ -1277,15 +1439,187 @@
       playerId: "p_" + Math.random().toString(36).slice(2, 9),
       playerName: "",
       roomData: null,
-      pendingStartAction: null, // 'solo_start' | 'online_start' | 'next_round' | 'rematch'
+      pendingStartAction: null,
       roundTimerInterval: null,
       timeLeft: DIFFICULTY_CONFIG.easy.timer,
       roundStartTime: 0,
       lastRenderedRound: 0,
-      lastRenderedPhase: ""
+      lastRenderedPhase: "",
+      lastScreenBeforeHof: "screenLobby",
+      lastRecordedMatchKey: ""
     };
 
     const $ = id => document.getElementById(id);
+
+    // =========================================================================
+    // 3.5 HALL OF FAME (ALL-TIME HIGH SCORE & HIGHEST-SCORING WORD)
+    // =========================================================================
+    function loadLocalHof() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(LOCAL_HOF_KEY));
+        return {
+          scores: Array.isArray(parsed?.scores) ? parsed.scores : [],
+          words: Array.isArray(parsed?.words) ? parsed.words : []
+        };
+      } catch {
+        return { scores: [], words: [] };
+      }
+    }
+
+    function saveLocalHof(hof) {
+      try {
+        localStorage.setItem(LOCAL_HOF_KEY, JSON.stringify(hof));
+      } catch {}
+    }
+
+    async function fetchAllTimeHof() {
+      const local = loadLocalHof();
+      if (rtdbReady && db) {
+        try {
+          const snap = await get(ref(db, "hallOfFame"));
+          if (snap.exists()) {
+            const val = snap.val();
+            const cloudScores = val.scores ? Object.values(val.scores) : [];
+            const cloudWords = val.words ? Object.values(val.words) : [];
+            if (cloudScores.length > 0 || cloudWords.length > 0) {
+              return {
+                scores: cloudScores.sort((a, b) => (b.score || 0) - (a.score || 0)).slice(0, 10),
+                words: cloudWords.sort((a, b) => (b.pts || 0) - (a.pts || 0)).slice(0, 10)
+              };
+            }
+          }
+        } catch (err) {
+          console.warn("Hall of Fame fetch fallback to local:", err);
+        }
+      }
+      return {
+        scores: local.scores.sort((a, b) => (b.score || 0) - (a.score || 0)).slice(0, 10),
+        words: local.words.sort((a, b) => (b.pts || 0) - (a.pts || 0)).slice(0, 10)
+      };
+    }
+
+    async function recordMatchToHof(room, winnerObj, bestWordObj) {
+      if (!room) return;
+      const matchKey = `${room.code}_${room.roundStartedAt || 0}_${winnerObj?.score || 0}`;
+      if (state.lastRecordedMatchKey === matchKey) return;
+      state.lastRecordedMatchKey = matchKey;
+
+      const diffLabel = (DIFFICULTY_CONFIG[room.difficulty] || DIFFICULTY_CONFIG.easy).label;
+      const now = Date.now();
+      const scoreEntry = winnerObj && winnerObj.score > 0
+        ? { player: winnerObj.name, score: winnerObj.score, difficulty: diffLabel, ts: now }
+        : null;
+      const wordEntry = bestWordObj && bestWordObj.pts > 0
+        ? { word: bestWordObj.word, player: bestWordObj.player, pts: bestWordObj.pts, difficulty: diffLabel, ts: now }
+        : null;
+
+      // Save locally
+      const local = loadLocalHof();
+      if (scoreEntry) {
+        local.scores.push(scoreEntry);
+        local.scores.sort((a, b) => (b.score || 0) - (a.score || 0));
+        local.scores = local.scores.slice(0, 10);
+      }
+      if (wordEntry) {
+        local.words.push(wordEntry);
+        local.words.sort((a, b) => (b.pts || 0) - (a.pts || 0));
+        local.words = local.words.slice(0, 10);
+      }
+      saveLocalHof(local);
+
+      // Save to Firebase RTDB (only host writes for online rooms to avoid duplicates)
+      if (rtdbReady && db && (state.mode === "solo" || state.isHost)) {
+        try {
+          if (scoreEntry) await push(ref(db, "hallOfFame/scores"), scoreEntry);
+          if (wordEntry) await push(ref(db, "hallOfFame/words"), wordEntry);
+        } catch (err) {
+          console.warn("Could not write Hall of Fame to Firebase:", err);
+        }
+      }
+    }
+
+    function getMatchBestWord(players) {
+      let best = null;
+      players.forEach(p => {
+        if (p.bestWord && p.bestWordPts > 0) {
+          if (!best || p.bestWordPts > best.pts) {
+            best = { word: p.bestWord, pts: p.bestWordPts, player: p.name };
+          }
+        }
+      });
+      return best;
+    }
+
+    async function renderHallOfFame() {
+      const hof = await fetchAllTimeHof();
+
+      // Spotlight: All-Time High Score
+      if (hof.scores.length > 0) {
+        const top = hof.scores[0];
+        $("hofAllTimeScoreVal").textContent = `${top.score} pts`;
+        $("hofAllTimeScoreMeta").textContent = `${top.player} (${top.difficulty || "Easy"})`;
+      } else {
+        $("hofAllTimeScoreVal").textContent = "—";
+        $("hofAllTimeScoreMeta").textContent = "No games yet";
+      }
+
+      // Spotlight: All-Time Highest-Scoring Word
+      if (hof.words.length > 0) {
+        const topW = hof.words[0];
+        $("hofAllTimeWordVal").textContent = topW.word;
+        $("hofAllTimeWordMeta").textContent = `${topW.pts} pts • ${topW.player}`;
+      } else {
+        $("hofAllTimeWordVal").textContent = "—";
+        $("hofAllTimeWordMeta").textContent = "No words yet";
+      }
+
+      // Tables
+      $("hofScoresBody").innerHTML = hof.scores.length
+        ? hof.scores.map((s, i) => `
+            <tr>
+              <td class="hof-rank">#${i + 1}</td>
+              <td>${escapeHtml(s.player)}</td>
+              <td><strong>${s.score}</strong></td>
+              <td style="color:var(--text-muted); font-size:0.78rem;">${escapeHtml(s.difficulty || "Easy")}</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="4" style="text-align:center; color:var(--text-muted); padding:14px;">No scores recorded yet. Finish a game!</td></tr>`;
+
+      $("hofWordsBody").innerHTML = hof.words.length
+        ? hof.words.map((w, i) => `
+            <tr>
+              <td class="hof-rank">#${i + 1}</td>
+              <td><strong style="color:var(--accent-primary);">${escapeHtml(w.word)}</strong></td>
+              <td>${escapeHtml(w.player)}</td>
+              <td><strong>${w.pts}</strong></td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="4" style="text-align:center; color:var(--text-muted); padding:14px;">No words recorded yet. Finish a game!</td></tr>`;
+    }
+
+    function openHallOfFame() {
+      const activeScreen = document.querySelector(".screen.active");
+      if (activeScreen && activeScreen.id !== "screenHallOfFame") {
+        state.lastScreenBeforeHof = activeScreen.id;
+      }
+      switchScreen("screenHallOfFame");
+      renderHallOfFame();
+    }
+
+    $("openHofBtn").addEventListener("click", openHallOfFame);
+    $("finalViewHofBtn").addEventListener("click", openHallOfFame);
+    $("closeHofBtn").addEventListener("click", () => {
+      switchScreen(state.lastScreenBeforeHof || "screenLobby");
+    });
+
+    $("hofTabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".seg-btn");
+      if (!btn) return;
+      const tab = btn.dataset.tab;
+      $("hofTabs").querySelectorAll(".seg-btn").forEach(b => b.classList.toggle("active", b === btn));
+      $("hofScoresPanel").style.display = tab === "scores" ? "block" : "none";
+      $("hofWordsPanel").style.display = tab === "words" ? "block" : "none";
+    });
 
     function getPlayersArray(room = state.roomData) {
       if (!room || !room.players) return [];
@@ -1298,7 +1632,6 @@
         const valid = room.playerOrder.filter(id => room.players && room.players[id] && id !== "bot");
         if (valid.length === players.length && valid.length > 0) return valid;
       }
-      // Stable order: host first, then all other players
       return players
         .sort((a, b) => {
           if (a.id === room?.hostId) return -1;
@@ -1346,12 +1679,6 @@
       if (endLbl) endLbl.textContent = isStartTurn ? "End Letter (Random)" : "End Letter (Your Pick)";
     }
 
-    function getRandomLetter() {
-      const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-      return letters[Math.floor(Math.random() * letters.length)];
-    }
-
-    // Cache live Datamuse API results per Start+End pair so rounds feel instant
     const LIVE_PAIR_CACHE = {};
 
     async function fetchLiveSampleWords(startChar, endChar) {
@@ -1376,9 +1703,7 @@
             return unique;
           }
         }
-      } catch {
-        // Gracefully fall back to curated WORD_BANK if offline or slow
-      }
+      } catch {}
       return PAIR_MAP[key] || [];
     }
 
@@ -1399,7 +1724,6 @@
         }
 
         if (turn === "start") {
-          // Use a wide pool of valid ending letters so pairs vary greatly
           const commonEnds = "ADEGHKLMNOPRSTWXY";
           const pickedEnd = commonEnds[Math.floor(Math.random() * commonEnds.length)];
           state.customStart = s;
@@ -1407,7 +1731,6 @@
           state.chooseTurn = "end";
           return { start: s, end: pickedEnd, nextTurn: "end" };
         } else {
-          // Use a wide pool of valid starting letters so pairs vary greatly
           const commonStarts = "ABCDEFGHIJKLMNOPRSTUVW";
           const pickedStart = commonStarts[Math.floor(Math.random() * commonStarts.length)];
           state.customStart = pickedStart;
@@ -1462,7 +1785,6 @@
     }
 
     function pickRandomPair() {
-      // Pick from a broad A–Z alphabet instead of only the small WORD_BANK pairs
       const startPool = "ABCDEFGHIJKLMNOPRSTUVW";
       const endPool = "ADEGHKLMNOPRSTWXY";
       let start = startPool[Math.floor(Math.random() * startPool.length)];
@@ -1510,7 +1832,7 @@
     }
 
     // =========================================================================
-    // 4. ROOM PERSISTENCE & REALTIME LISTENER (REALTIME DATABASE)
+    // 4. ROOM PERSISTENCE & REALTIME LISTENER
     // =========================================================================
     function getRoomRef(code) {
       return ref(db, `rooms/${code}`);
@@ -1586,7 +1908,6 @@
     // =========================================================================
     // 5. LOBBY & WAITING ROOM ACTIONS
     // =========================================================================
-    // Populate A-Z letter pickers
     populateLetterSelect($("preGameStartSelect"), state.customStart);
     populateLetterSelect($("preGameEndSelect"), state.customEnd);
     populateLetterSelect($("nextStartSelect"), state.customStart);
@@ -1605,7 +1926,6 @@
       $("soloPracticeBtn").textContent = `🤖 Play vs AlphaBot (${DIFFICULTY_CONFIG[diff].label})`;
     });
 
-    // Alphabet mode segmented toggle
     $("alphabetModeControl").addEventListener("click", (e) => {
       const btn = e.target.closest(".seg-btn");
       if (!btn) return;
@@ -1667,7 +1987,7 @@
         endChar: pair.end,
         roundStartedAt: 0,
         players: {
-          [state.playerId]: { id: state.playerId, name, score: 0, word: "", roundPts: 0, done: false }
+          [state.playerId]: { id: state.playerId, name, score: 0, word: "", roundPts: 0, bestWord: "", bestWordPts: 0, done: false }
         }
       };
 
@@ -1706,7 +2026,7 @@
         return;
       }
 
-      players[state.playerId] = { id: state.playerId, name, score: 0, word: "", roundPts: 0, done: false };
+      players[state.playerId] = { id: state.playerId, name, score: 0, word: "", roundPts: 0, bestWord: "", bestWordPts: 0, done: false };
       room.players = players;
       await writeRoom(code, room);
 
@@ -1742,8 +2062,8 @@
         endChar: pair.end,
         roundStartedAt: Date.now(),
         players: {
-          [state.playerId]: { id: state.playerId, name: state.playerName, score: 0, word: "", roundPts: 0, done: false },
-          bot: { id: "bot", name: `AlphaBot (${DIFFICULTY_CONFIG[state.difficulty].label})`, score: 0, word: "", roundPts: 0, done: false }
+          [state.playerId]: { id: state.playerId, name: state.playerName, score: 0, word: "", roundPts: 0, bestWord: "", bestWordPts: 0, done: false },
+          bot: { id: "bot", name: `AlphaBot (${DIFFICULTY_CONFIG[state.difficulty].label})`, score: 0, word: "", roundPts: 0, bestWord: "", bestWordPts: 0, done: false }
         }
       };
       renderState(state.roomData);
@@ -1759,7 +2079,6 @@
     }
 
     function getShareUrl() {
-      // Ensure GitHub Pages and local paths always produce a clean ?room=CODE link
       const url = new URL(window.location.href);
       url.search = "";
       url.hash = "";
@@ -1839,6 +2158,7 @@
         $("startMatchBtn").textContent = "Waiting for Host...";
       }
     }
+
     $("startMatchBtn").addEventListener("click", async () => {
       if (!state.isHost || !state.roomData) return;
       const players = getPlayersArray(state.roomData);
@@ -1857,7 +2177,7 @@
       const resetPlayers = {};
       const allPlayers = getPlayersArray(state.roomData);
       allPlayers.forEach(p => {
-        resetPlayers[p.id] = { ...p, score: 0, word: "", roundPts: 0, done: false };
+        resetPlayers[p.id] = { ...p, score: 0, word: "", roundPts: 0, bestWord: "", bestWordPts: 0, done: false };
       });
       const order = allPlayers.filter(p => p.id !== "bot").map(p => p.id);
       const updated = {
@@ -1884,7 +2204,6 @@
     function renderState(room) {
       state.roomData = room;
       const players = getPlayersArray(room);
-      const me = (room.players && room.players[state.playerId]) || players[0];
 
       if (room.phase === "waiting") {
         switchScreen("screenWaiting");
@@ -1952,7 +2271,7 @@
           ? `${winners[0].name} wins Round ${room.round}!`
           : (winners.length > 1 ? `Tie round between ${winners.map(w => w.name).join(" & ")}!` : "No points scored this round.");
 
-        $("roundResultTitle").parentElement.nextElementSibling.innerHTML = sorted.map(p => `
+        $("roundCompGrid").innerHTML = sorted.map(p => `
           <div class="comp-card ${p.roundPts === topPts && topPts > 0 ? "winner" : ""}">
             <div style="font-size:0.78rem; color:var(--text-muted);">${escapeHtml(p.name)}</div>
             <div class="comp-word">${escapeHtml(p.word || "(No word)")}</div>
@@ -1967,7 +2286,6 @@
           $("sampleWordsList").innerHTML = `<span style="font-size:0.78rem; color:var(--text-muted);">Loading dictionary words for ${room.startChar}→${room.endChar}...</span>`;
         }
 
-        // Fetch fresh high-scoring sample words from the live Datamuse dictionary data bank
         fetchLiveSampleWords(room.startChar, room.endChar).then(liveWords => {
           if (state.roomData && state.roomData.phase === "round_result" &&
               state.roomData.startChar === room.startChar && state.roomData.endChar === room.endChar) {
@@ -2018,19 +2336,38 @@
         const sorted = [...players].sort((a, b) => b.score - a.score);
         const topScore = sorted[0] ? sorted[0].score : 0;
         const champs = sorted.filter(p => p.score === topScore);
+        const bestWordObj = getMatchBestWord(players);
 
         if (champs.length === 1) {
           $("finalWinnerHeading").textContent = `${champs[0].name} Wins!`;
           $("finalSummaryText").textContent = `Champion with ${topScore} points`;
+          $("finalSpotWinner").textContent = champs[0].name;
+          $("finalSpotWinnerPts").textContent = `${topScore} pts`;
         } else {
           $("finalWinnerHeading").textContent = "Draw Game!";
           $("finalSummaryText").textContent = `Tied at ${topScore} points!`;
+          $("finalSpotWinner").textContent = champs.map(c => c.name).join(" & ");
+          $("finalSpotWinnerPts").textContent = `${topScore} pts (Tie)`;
         }
 
-        $("screenFinal").querySelector(".comparison-grid").innerHTML = sorted.map((p, idx) => `
+        if (bestWordObj) {
+          $("finalSpotBestWord").textContent = bestWordObj.word;
+          $("finalSpotBestWordMeta").textContent = `${bestWordObj.pts} pts • ${bestWordObj.player}`;
+        } else {
+          $("finalSpotBestWord").textContent = "—";
+          $("finalSpotBestWordMeta").textContent = "No valid words";
+        }
+
+        // Save Winner & Best Word to All-Time Hall of Fame
+        if (sorted[0]) {
+          recordMatchToHof(room, sorted[0], bestWordObj);
+        }
+
+        $("finalStandingsGrid").innerHTML = sorted.map((p, idx) => `
           <div class="comp-card ${p.score === topScore ? "winner" : ""}">
             <div style="font-size:0.76rem; color:var(--text-muted);">#${idx + 1} ${escapeHtml(p.name)}</div>
             <div style="font-family:'Outfit',sans-serif; font-size:1.75rem; font-weight:900;">${p.score}</div>
+            ${p.bestWord ? `<div style="font-size:0.72rem; color:var(--accent-primary); margin-top:2px;">Best: ${escapeHtml(p.bestWord)} (${p.bestWordPts})</div>` : ""}
           </div>
         `).join("");
 
@@ -2199,6 +2536,15 @@
       }
     }
 
+    function updateBestWord(playerObj, word, pts) {
+      if (pts > 0 && word && !word.startsWith("(")) {
+        if (!playerObj.bestWordPts || pts > playerObj.bestWordPts) {
+          playerObj.bestWord = word;
+          playerObj.bestWordPts = pts;
+        }
+      }
+    }
+
     async function recordMyRoundResult(word, pts) {
       if (state.mode === "solo") {
         const room = state.roomData;
@@ -2210,9 +2556,9 @@
         me.word = word;
         me.roundPts = pts;
         me.score += pts;
+        updateBestWord(me, word, pts);
         me.done = true;
 
-        // Difficulty-scaled AlphaBot (powered by live Datamuse dictionary + local fallback)
         const pairKey = room.startChar + room.endChar;
         const shortPool = EASY_PAIR_MAP[pairKey] || [];
         const bankPool = PAIR_MAP[pairKey] || [];
@@ -2257,6 +2603,7 @@
             bot.word = botWord;
             bot.roundPts = botPts;
             bot.score += botPts;
+            updateBestWord(bot, botWord, botPts);
           }
         }
         bot.done = true;
@@ -2275,6 +2622,7 @@
       me.word = word;
       me.roundPts = pts;
       me.score += pts;
+      updateBestWord(me, word, pts);
       me.done = true;
 
       const allDone = Object.values(fresh.players).every(p => p.done);
@@ -2368,7 +2716,7 @@
       const nextChooserIndex = order.length > 0 ? (chooser.index + 1) % order.length : 0;
       const resetPlayers = {};
       getPlayersArray(room).forEach(p => {
-        resetPlayers[p.id] = { ...p, score: 0, word: "", roundPts: 0, done: false };
+        resetPlayers[p.id] = { ...p, score: 0, word: "", roundPts: 0, bestWord: "", bestWordPts: 0, done: false };
       });
       const resetRoom = {
         ...room,
