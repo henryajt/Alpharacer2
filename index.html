@@ -893,6 +893,88 @@
       border-radius: 999px;
     }
 
+
+    /* === GOLDEN BONUS ROUND THEME (strictly active ONLY during a bonus round) === */
+    #screenGame.bonus-active .hud-bar,
+    #screenGame.bonus-active .spinner-stage,
+    #screenGame.bonus-active .word-dock {
+      border-color: rgba(251, 191, 36, 0.75);
+      box-shadow: 0 0 22px rgba(245, 158, 11, 0.35), inset 0 0 12px rgba(251, 191, 36, 0.12);
+    }
+
+    #screenGame.bonus-active .letter-card,
+    #screenGame.bonus-active .letter-card.end {
+      border-color: #fbbf24;
+      box-shadow: 0 0 22px rgba(251, 191, 36, 0.45);
+    }
+
+    #screenGame.bonus-active .letter-char {
+      color: #fde68a;
+    }
+
+    #screenGame.bonus-active .round-badge {
+      border-color: rgba(251, 191, 36, 0.7);
+      background: rgba(251, 191, 36, 0.12);
+    }
+
+    #screenGame.bonus-active .round-badge span {
+      color: #fbbf24;
+    }
+
+    #screenGame.bonus-active .live-pts-pill:not(.invalid) {
+      background: rgba(251, 191, 36, 0.2);
+      color: #fde68a;
+      border-color: rgba(251, 191, 36, 0.65);
+    }
+
+    #screenGame.bonus-active .submit-btn {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #1c1917;
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.4);
+    }
+
+    .bonus-pill {
+      display: none;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #fbbf24, #d97706);
+      color: #0f172a;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.55);
+      text-transform: uppercase;
+    }
+
+    .bonus-pill.show {
+      display: inline-block;
+    }
+
+    #bonusAlertOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(6px);
+      z-index: 1000;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+    }
+
+    #bonusAlertOverlay.show {
+      display: flex;
+      animation: bonusPopIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes bonusPopIn {
+      0% { transform: scale(0.84); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
     .toast {
       position: fixed;
       bottom: 20px;
@@ -1048,8 +1130,11 @@
     <section id="screenGame" class="screen">
       <div class="hud-bar">
         <div class="hud-top-row">
-          <div class="round-badge">
-            <span id="hudRoundText">ROUND 1 / 5</span>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <div class="round-badge">
+              <span id="hudRoundText">ROUND 1 / 5</span>
+            </div>
+            <span id="bonusRoundPill" class="bonus-pill">★ 2X BONUS</span>
           </div>
           <span id="hudDoneSummary" style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">0 / 2 locked in</span>
         </div>
@@ -1253,6 +1338,17 @@
     </section>
   </div>
 
+  <!-- Pre-Round Golden Bonus Round Alert -->
+  <div id="bonusAlertOverlay">
+    <span class="bonus-pill show" style="font-size:0.9rem; padding:6px 16px; margin-bottom:12px;">
+      ★ GOLDEN BONUS ROUND ★
+    </span>
+    <h2 id="bonusAlertMultText" style="font-family:'Outfit',sans-serif; font-size:2.4rem; font-weight:900; color:#fbbf24; margin-bottom:8px;">
+      2× POINTS!
+    </h2>
+    <p style="color:#cbd5e1; font-size:0.95rem;">This round only — starting in 3 seconds...</p>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script type="module">
@@ -1394,6 +1490,36 @@
     // 3. GAME STATE & HELPERS
     // =========================================================================
     const TOTAL_ROUNDS = 5;
+    const BONUS_CHANCE = 0.10; // 10% random chance per round
+
+    function rollRoundBonus() {
+      const isBonus = Math.random() < BONUS_CHANCE;
+      const bonusMultiplier = isBonus ? (Math.random() < 0.5 ? 1.5 : 2) : 1;
+      return { isBonus, bonusMultiplier };
+    }
+
+    function applyBonusTheme(isBonus, multiplier = 1) {
+      const gameScreen = $("screenGame");
+      const pill = $("bonusRoundPill");
+      if (!gameScreen || !pill) return;
+      const active = Boolean(isBonus && multiplier > 1);
+      gameScreen.classList.toggle("bonus-active", active);
+      pill.classList.toggle("show", active);
+      pill.textContent = active ? `★ ${multiplier}X BONUS` : "";
+    }
+
+    function showBonusAlertThen(multiplier, onDone) {
+      const overlay = $("bonusAlertOverlay");
+      const multText = $("bonusAlertMultText");
+      if (!overlay || !multText) { onDone(); return; }
+      multText.textContent = `${multiplier}× POINTS!`;
+      overlay.classList.add("show");
+      setTimeout(() => {
+        overlay.classList.remove("show");
+        onDone();
+      }, 3000);
+    }
+
     const MAX_PLAYERS = 5;
     const LOCAL_HOF_KEY = "alpharace_hof_alltime_v1";
 
@@ -2051,6 +2177,7 @@
     function launchSoloGame(pair) {
       state.lastRenderedRound = 0;
       state.lastRenderedPhase = "";
+      const bonus = rollRoundBonus();
       state.roomData = {
         code: "SOLO",
         phase: "playing",
@@ -2060,6 +2187,8 @@
         round: 1,
         startChar: pair.start,
         endChar: pair.end,
+        isBonus: bonus.isBonus,
+        bonusMultiplier: bonus.bonusMultiplier,
         roundStartedAt: Date.now(),
         players: {
           [state.playerId]: { id: state.playerId, name: state.playerName, score: 0, word: "", roundPts: 0, bestWord: "", bestWordPts: 0, done: false },
@@ -2180,6 +2309,7 @@
         resetPlayers[p.id] = { ...p, score: 0, word: "", roundPts: 0, bestWord: "", bestWordPts: 0, done: false };
       });
       const order = allPlayers.filter(p => p.id !== "bot").map(p => p.id);
+      const bonus = rollRoundBonus();
       const updated = {
         ...state.roomData,
         phase: "playing",
@@ -2191,6 +2321,8 @@
         round: 1,
         startChar: pair.start,
         endChar: pair.end,
+        isBonus: bonus.isBonus,
+        bonusMultiplier: bonus.bonusMultiplier,
         roundStartedAt: Date.now(),
         players: resetPlayers
       };
@@ -2206,6 +2338,7 @@
       const players = getPlayersArray(room);
 
       if (room.phase === "waiting") {
+        applyBonusTheme(false);
         switchScreen("screenWaiting");
         renderWaitingSlots(room);
         return;
@@ -2232,15 +2365,29 @@
           `).join("");
 
         if (isNewRound) {
-          $("wordInput").value = "";
-          $("wordInput").disabled = false;
-          $("submitWordBtn").disabled = false;
-          $("giveUpBtn").disabled = false;
-          $("feedbackMsg").textContent = "";
-          updateLivePointsPreview();
-          animateSpinners(room.startChar, room.endChar);
-          startRoundTimer(room.roundStartedAt);
-          setTimeout(() => $("wordInput").focus(), 420);
+          const isBonusRound = Boolean(room.isBonus && (room.bonusMultiplier || 1) > 1);
+          const mult = isBonusRound ? room.bonusMultiplier : 1;
+          applyBonusTheme(isBonusRound, mult);
+
+          const beginActiveRound = () => {
+            $("wordInput").value = "";
+            $("wordInput").disabled = false;
+            $("submitWordBtn").disabled = false;
+            $("giveUpBtn").disabled = false;
+            $("feedbackMsg").textContent = "";
+            updateLivePointsPreview();
+            animateSpinners(room.startChar, room.endChar);
+            startRoundTimer(isBonusRound ? Date.now() : room.roundStartedAt);
+            setTimeout(() => $("wordInput").focus(), 420);
+          };
+
+          if (isBonusRound) {
+            $("wordInput").disabled = true;
+            $("submitWordBtn").disabled = true;
+            showBonusAlertThen(mult, beginActiveRound);
+          } else {
+            beginActiveRound();
+          }
         }
 
         const pendingOthers = players.filter(p => p.id !== state.playerId && !p.done).length;
@@ -2259,6 +2406,8 @@
       if (room.phase === "round_result") {
         state.lastRenderedPhase = "round_result";
         clearInterval(state.roundTimerInterval);
+        applyBonusTheme(false);
+        $("bonusAlertOverlay").classList.remove("show");
         switchScreen("screenRoundResult");
 
         $("roundResultTitle").textContent = `Round ${room.round} of ${TOTAL_ROUNDS} Complete`;
@@ -2331,6 +2480,8 @@
       if (room.phase === "finished") {
         state.lastRenderedPhase = "finished";
         clearInterval(state.roundTimerInterval);
+        applyBonusTheme(false);
+        $("bonusAlertOverlay").classList.remove("show");
         switchScreen("screenFinal");
 
         const sorted = [...players].sort((a, b) => b.score - a.score);
@@ -2457,7 +2608,8 @@
       if (!state.roomData || state.roomData.phase !== "playing") return;
       const cfg = getActiveConfig();
       const raw = $("wordInput").value;
-      const calc = calculatePoints(raw, state.roomData.startChar, state.roomData.endChar, state.timeLeft, cfg.multiplier);
+      const roundBonus = (state.roomData.isBonus && state.roomData.bonusMultiplier) ? state.roomData.bonusMultiplier : 1;
+      const calc = calculatePoints(raw, state.roomData.startChar, state.roomData.endChar, state.timeLeft, cfg.multiplier * roundBonus);
       const badge = $("livePointsBadge");
       if (!badge) return;
 
@@ -2481,7 +2633,8 @@
 
       const cfg = getActiveConfig();
       const raw = $("wordInput").value.trim().toUpperCase().replace(/[^A-Z]/g, "");
-      const calc = calculatePoints(raw, state.roomData.startChar, state.roomData.endChar, state.timeLeft, cfg.multiplier);
+      const roundBonus = (state.roomData.isBonus && state.roomData.bonusMultiplier) ? state.roomData.bonusMultiplier : 1;
+      const calc = calculatePoints(raw, state.roomData.startChar, state.roomData.endChar, state.timeLeft, cfg.multiplier * roundBonus);
 
       if (!calc.valid) {
         $("feedbackMsg").style.color = "var(--accent-danger)";
@@ -2680,12 +2833,15 @@
       getPlayersArray(room).forEach(p => {
         resetPlayers[p.id] = { ...p, word: "", roundPts: 0, done: false };
       });
+      const bonus = rollRoundBonus();
       const nextRoom = {
         ...room,
         phase: "playing",
         round: room.round + 1,
         startChar: pair.start,
         endChar: pair.end,
+        isBonus: bonus.isBonus,
+        bonusMultiplier: bonus.bonusMultiplier,
         playerOrder: order,
         chooserIndex: nextChooserIndex,
         chooseTurn: pair.nextTurn || (getRoomChooseTurn(room) === "start" ? "end" : "start"),
@@ -2718,12 +2874,15 @@
       getPlayersArray(room).forEach(p => {
         resetPlayers[p.id] = { ...p, score: 0, word: "", roundPts: 0, bestWord: "", bestWordPts: 0, done: false };
       });
+      const bonus = rollRoundBonus();
       const resetRoom = {
         ...room,
         phase: "playing",
         round: 1,
         startChar: pair.start,
         endChar: pair.end,
+        isBonus: bonus.isBonus,
+        bonusMultiplier: bonus.bonusMultiplier,
         playerOrder: order,
         chooserIndex: nextChooserIndex,
         chooseTurn: pair.nextTurn || (getRoomChooseTurn(room) === "start" ? "end" : "start"),
